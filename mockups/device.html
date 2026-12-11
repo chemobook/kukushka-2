@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Кукушка — горизонтальные экраны</title>
+<style>
+  @font-face{font-family:'PT Narrow';src:url('fonts/PTSansNarrow-Bold.ttf');font-weight:700;font-display:swap}
+  :root{
+    --bg:#0b0b0c;--panel:#141416;--line:#2a2a2d;--text:#f3eee4;--muted:#8b7f76;
+    --dim:#5d534d;--red:#ff3b34;--green:#8bd6a0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text)}
+  body{font-family:"Avenir Next Condensed","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;padding:52px 62px 70px}
+  .page-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:32px;gap:30px}
+  .kicker{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--red);font-weight:600}
+  h1{font-size:72px;line-height:.9;letter-spacing:-.04em;margin:10px 0 9px;font-weight:600}
+  .lead{font-size:15px;line-height:1.4;color:var(--muted);max-width:700px;margin:0}
+  .lead b{color:var(--text);font-weight:500}
+  .legend{display:flex;gap:20px;flex:none;padding-bottom:4px}
+  .legend div{font-size:10px;color:#6f625a;letter-spacing:.06em;text-transform:uppercase;line-height:1.5}
+  .legend b{display:block;color:#d8cabe;font-size:12px;font-weight:500}
+  .grid{display:grid;grid-template-columns:repeat(2,720px);gap:38px 44px}
+  .device{width:720px;height:405px;position:relative;background:#000;border-radius:14px;box-shadow:0 0 0 1px #39393c,0 0 0 8px #131315,0 22px 55px rgba(0,0,0,.55);overflow:hidden}
+  .screen{position:absolute;left:0;top:0;width:240px;height:135px;overflow:hidden;transform:scale(3);transform-origin:top left;background:#050505;color:var(--text);border-radius:4px}
+  .screen:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px);mix-blend-mode:screen}
+  .screen:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% -20%,rgba(255,59,52,.09),transparent 58%)}
+  .meta{padding-top:12px;display:flex;gap:12px;align-items:flex-start}
+  .num{font-family:"SF Mono",Menlo,monospace;font-size:10px;color:var(--red);letter-spacing:.1em;padding-top:3px;min-width:20px}
+  .meta h2{font-size:15px;line-height:1;margin:0 0 5px;font-weight:600;letter-spacing:.01em}
+  .meta p{font-size:11px;line-height:1.35;margin:0;color:var(--muted);max-width:620px}
+  .status{display:flex;justify-content:space-between;align-items:center;padding:7px 9px 0;height:18px;font-size:4.8px;line-height:1;letter-spacing:.14em;color:#8c7f76;text-transform:uppercase}
+  .sig{display:flex;align-items:flex-end;gap:1px;height:6px;margin-right:3px}.sig i{display:block;width:1px;background:#bdb0a5}.sig i:nth-child(1){height:2px}.sig i:nth-child(2){height:3px}.sig i:nth-child(3){height:5px}.sig i:nth-child(4){height:6px;background:var(--red)}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;padding:7px 9px 0}
+  .head .k{font-size:5px;letter-spacing:.18em;color:#88776c;text-transform:uppercase}
+  .head h2{font-size:14px;line-height:1;margin:3px 0 0;font-weight:600;letter-spacing:.01em}
+  .head .r{font-size:4.6px;line-height:1.4;color:#6f6158;letter-spacing:.06em;text-align:right;text-transform:uppercase}
+  .rule{height:1px;background:linear-gradient(90deg,var(--red) 0 20%,#2a2522 20%);margin:6px 9px 0;opacity:.85}
+  .hint{position:absolute;left:9px;right:9px;bottom:7px;font-size:4.2px;line-height:1.2;letter-spacing:.06em;color:#6b5f58;display:flex;justify-content:space-between;text-transform:uppercase}
+  .hint b{color:#a8968b;font-weight:500}
+
+  /* clock */
+  .clock-main{display:flex;align-items:center;justify-content:center;padding-top:2px}
+  .time-display{display:flex;align-items:center;gap:5.5px}
+  .digit{display:grid;grid-template-columns:repeat(5,7px);grid-template-rows:repeat(7,7px);gap:2.2px}
+  .digit i{display:block;width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 4px rgba(255,59,52,.18)}
+  .digit i.off{background:#2b0908;box-shadow:none;opacity:.55}
+  .colon{width:5px;height:34px;position:relative;margin:0 1px}
+  .colon:before,.colon:after{content:"";position:absolute;left:0;width:5px;height:5px;border-radius:50%;background:var(--red);box-shadow:0 0 5px rgba(255,59,52,.4)}
+  .colon:before{top:8px}.colon:after{bottom:8px}
+  .time-smooth{font-family:"PT Narrow";font-weight:700;font-size:88px;line-height:.8;letter-spacing:-.035em;color:var(--red);font-variant-numeric:tabular-nums;transform:translateY(2px)}
+  .clock-bottom{position:absolute;left:9px;right:9px;bottom:8px;display:flex;justify-content:space-between;align-items:flex-end;font-size:4.7px;color:#7a6b62;letter-spacing:.1em;text-transform:uppercase}
+  .clock-bottom .date{font-size:5.4px;color:#cbbdb1;letter-spacing:.16em}
+  .clock-bottom .alarm{color:#c9b8ac}.clock-bottom .alarm b{color:var(--red);font-weight:600}
+
+  /* alarm */
+  .alarm-grid{display:grid;grid-template-columns:104px 1fr;gap:7px;margin:7px 9px 0}
+  .alarm-hero{border:1px solid #4a2422;border-radius:3px;padding:6px;background:linear-gradient(120deg,rgba(255,59,52,.075),transparent 60%)}
+  .alarm-hero .cap{font-size:4.2px;letter-spacing:.16em;color:#9d877b;text-transform:uppercase}
+  .alarm-hero .big{font-family:"SF Mono",Menlo,monospace;font-size:25px;line-height:1;letter-spacing:-.07em;color:var(--red);margin-top:3px;text-shadow:0 0 9px rgba(255,59,52,.35)}
+  .days{display:flex;gap:3px;margin-top:5px;flex-wrap:wrap}.day{font-size:3.9px;line-height:1;padding:2px 3px;border:1px solid #3b302b;color:#7d6d63;border-radius:2px}.day.on{color:#180706;background:var(--red);border-color:var(--red);font-weight:700}
+  .alarm-list{border-top:1px solid #2c2522}
+  .alarm-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid #221d1b;font-size:5.2px;color:#a7988d}
+  .alarm-row .t{font-family:"SF Mono",Menlo,monospace;font-size:8px;color:#e6dbd0;letter-spacing:-.04em}.alarm-row .n{font-size:4.2px;color:#6e6058;letter-spacing:.03em;margin-left:4px}
+  .sw{width:11px;height:5px;border-radius:99px;background:#2e2522;position:relative}.sw:after{content:"";position:absolute;width:3px;height:3px;border-radius:50%;background:#75655b;top:1px;left:1px}.alarm-row.on .sw{background:#4a1715}.alarm-row.on .sw:after{left:7px;background:var(--red)}
+
+  /* assistant */
+  .assist-grid{display:grid;grid-template-columns:78px 1fr;gap:10px;margin:7px 9px 0;align-items:center}
+  .mic-orb{width:66px;height:66px;border:1px solid #7e2925;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;background:radial-gradient(circle,rgba(255,59,52,.12),transparent 65%)}
+  .mic-orb:before,.mic-orb:after{content:"";position:absolute;border:1px solid rgba(255,59,52,.22);border-radius:50%}.mic-orb:before{inset:-4px}.mic-orb:after{inset:-9px;border-color:rgba(255,59,52,.1)}
+  .mic-orb svg{width:18px;height:25px;fill:none;stroke:var(--red);stroke-width:1.4}
+  .assist-state{font-size:6px;letter-spacing:.2em;color:var(--red);text-transform:uppercase}
+  .assist-sub{font-size:5.2px;color:#c9b9ad;margin-top:3px}
+  .wave{display:flex;align-items:center;gap:2px;height:14px;margin-top:4px}.wave i{display:block;width:2px;border-radius:2px;background:#a52a25}.wave i:nth-child(1){height:4px}.wave i:nth-child(2){height:9px}.wave i:nth-child(3){height:14px;background:var(--red)}.wave i:nth-child(4){height:7px}.wave i:nth-child(5){height:12px;background:var(--red)}.wave i:nth-child(6){height:5px}.wave i:nth-child(7){height:10px}.wave i:nth-child(8){height:3px}
+  .last-reply{border-left:2px solid var(--red);background:#100e0e;padding:4px 5px;font-size:4.8px;line-height:1.3;color:#a99a8f;margin-top:3px}.last-reply b{display:block;font-size:3.8px;color:#6d5e56;letter-spacing:.14em;margin-bottom:2px}
+
+  /* currency */
+  .fx-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:7px 9px 0}
+  .fx-card{border:1px solid #2b2421;border-radius:3px;padding:5px 6px;background:#0b0909}
+  .fx-card .p{font-size:6.4px;letter-spacing:.08em;color:#e8ddd2}.fx-card .p span{font-size:3.8px;color:#6f6058;margin-left:3px}
+  .fx-card .v{font-family:"SF Mono",Menlo,monospace;font-size:10px;color:#f2e8dd;margin-top:3px}.fx-card .d{font-size:4.4px;margin-left:4px}.up{color:var(--green)}.down{color:#ff7167}
+  .fx-card .sub{font-size:3.7px;color:#675a53;margin-top:2px;letter-spacing:.04em}
+  .fx-source{margin:5px 9px 0;font-size:4px;color:#6f6158;letter-spacing:.05em;display:flex;justify-content:space-between}
+
+  /* weather */
+  .wx-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:9px;margin:6px 9px 0}
+  .wx-left{display:flex;align-items:flex-start;gap:8px}.wx-city{font-size:4.5px;letter-spacing:.16em;color:#a7978b;text-transform:uppercase}.wx-temp{font-family:"SF Mono",Menlo,monospace;font-size:33px;line-height:.9;letter-spacing:-.08em;color:var(--red);margin-top:4px;text-shadow:0 0 9px rgba(255,59,52,.3)}.wx-cond{font-size:4.7px;color:#d4c5b9;margin-top:3px}.wx-metrics{display:flex;gap:7px;margin-top:4px;font-size:4px;color:#7d6d62}.wx-metrics b{display:block;color:#d7c8bb;font-size:4.7px;font-weight:500;margin-top:1px}
+  .sun{width:30px;height:30px;position:relative;margin-top:1px;flex:none}.sun:before{content:"";position:absolute;inset:7px;border-radius:50%;border:1px solid var(--red);box-shadow:0 0 8px rgba(255,59,52,.25)}.sun:after{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg,transparent 0 8deg,rgba(255,59,52,.6) 8deg 9deg,transparent 9deg 30deg);border-radius:50%;mask:radial-gradient(circle,transparent 0 10px,#000 11px)}
+  .forecast{display:flex;gap:3px;align-items:stretch}.fc{flex:1;border:1px solid #2d2522;border-radius:2px;padding:4px 3px;text-align:center;display:flex;flex-direction:column;justify-content:center}.fc .d{font-size:3.6px;color:#706159;letter-spacing:.08em}.fc .v{font-size:6px;color:#e5d8cc;margin-top:3px}.fc .p{font-size:3.5px;color:#8a766b;margin-top:2px}
+  .wx-ticker{position:absolute;left:0;right:0;bottom:16px;height:12px;background:#130808;border-top:1px solid #54201d;border-bottom:1px solid #2a1110;overflow:hidden;display:flex;align-items:center}.wx-ticker span{white-space:nowrap;font-size:4.5px;letter-spacing:.05em;color:#dfb7ae;padding-left:9px;transform:translateX(-13px)}
+
+  /* news */
+  .news-grid{display:grid;grid-template-columns:1fr 75px;gap:8px;margin:6px 9px 0}
+  .headline{font-size:12.5px;line-height:1.05;letter-spacing:-.01em;color:#f4eadf;font-weight:500}.headline em{font-style:normal;color:var(--red)}
+  .news-sub{font-size:4.5px;line-height:1.35;color:#8b7a6e;border-top:1px solid #2a2220;padding-top:4px;margin-top:5px}
+  .news-meta{text-align:right;font-size:4px;color:#7e6d62;letter-spacing:.08em}.news-meta b{display:block;color:var(--red);font-size:5px;letter-spacing:.12em;margin-bottom:4px}.news-meta span{display:block;margin-top:4px}
+  .news-ticker{position:absolute;left:0;right:0;bottom:16px;height:14px;background:var(--red);display:flex;align-items:center;overflow:hidden;color:#140605}.news-ticker span{white-space:nowrap;font-size:5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;transform:translateX(-19px)}.news-ticker b{font-weight:800;margin-right:6px}
+
+  /* settings */
+  .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin:5px 9px 0}
+  .set-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid #221d1b}
+  .set-l{display:flex;align-items:center;gap:5px;font-size:5.2px;color:#d9cabf}.ico{width:9px;height:9px;border:1px solid #6f5a50;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:3.5px;color:#b39c8d}
+  .set-v{font-size:4.2px;color:#7a6a5f;letter-spacing:.03em}.set-row.sel{background:linear-gradient(90deg,rgba(255,59,52,.13),transparent);margin:0 -3px;padding-left:3px;padding-right:3px;border-bottom-color:#3d201e}.set-row.sel .set-l{color:#fff4e9}.set-row.sel .set-v{color:var(--red)}
+  .chev{width:3px;height:3px;border-top:1px solid var(--red);border-right:1px solid var(--red);transform:rotate(45deg);margin-left:2px}
+
+  /* telegram */
+  .tg-top{display:flex;justify-content:space-between;align-items:center;padding:7px 9px 0;font-size:4.4px;letter-spacing:.14em;color:#8c7b70;text-transform:uppercase}
+  .tg-grid{display:grid;grid-template-columns:60px 1fr;gap:10px;margin:5px 9px 0;align-items:start}
+  .tg-avatar{width:34px;height:34px;border-radius:50%;border:1px solid #67332f;background:#1a1010;color:var(--red);display:flex;align-items:center;justify-content:center;font-size:11px}
+  .tg-name{font-size:5px;letter-spacing:.18em;color:var(--red);text-transform:uppercase}.tg-meta{font-size:3.9px;color:#705f55;margin-top:3px;letter-spacing:.05em}
+  .tg-quote{font-size:12px;line-height:1.1;color:#f8ede1;margin-top:3px;font-weight:500}.tg-quote b{color:var(--red);font-weight:600}
+  .tg-wave{display:flex;align-items:center;gap:2px;height:12px;margin-top:5px}.tg-wave i{display:block;width:2px;border-radius:2px;background:#6e1d1a}.tg-wave i:nth-child(1){height:3px}.tg-wave i:nth-child(2){height:6px}.tg-wave i:nth-child(3){height:12px;background:var(--red)}.tg-wave i:nth-child(4){height:8px}.tg-wave i:nth-child(5){height:4px}.tg-wave i:nth-child(6){height:10px;background:var(--red)}.tg-wave i:nth-child(7){height:5px}.tg-wave i:nth-child(8){height:3px}
+
+  /* setup */
+  .setup-grid{display:grid;grid-template-columns:70px 1fr;gap:10px;margin:5px 9px 0}
+  .qr{width:64px;height:64px;background:#f3e9dd;padding:4px;display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);gap:1px}.qr i{background:#100b08}.qr i.w{background:#f3e9dd}
+  .setup-title{font-size:12px;line-height:1.05;color:#f4e9de;font-weight:500;margin:0}
+  .setup-sub{font-size:4.6px;color:#9d887a;margin-top:4px;line-height:1.35}
+  .setup-card{border:1px solid #342a25;padding:4px 5px;border-radius:2px;margin-top:4px}.setup-card .k{font-size:3.5px;letter-spacing:.14em;color:#78675d;text-transform:uppercase}.setup-card .v{font-family:"SF Mono",Menlo,monospace;font-size:6px;color:#f4e8dc;margin-top:1px;letter-spacing:-.02em}
+  .setup-url{font-size:3.9px;color:#a38d80;margin-top:3px;letter-spacing:.03em}.setup-url b{color:var(--red);font-weight:500}
+  .setup-foot{position:absolute;left:9px;right:9px;bottom:7px;font-size:3.6px;color:#6b5b51;line-height:1.35;letter-spacing:.03em;text-transform:uppercase;text-align:right}
+</style>
+</head>
+<body>
+<header class="page-head">
+  <div>
+    <div class="kicker">Kukushka / UI sketch 0.2 / landscape</div>
+    <h1>Кукушка</h1>
+    <p class="lead">Горизонтальные экраны <b>M5Stack StickS3</b> · <b>240×135</b>. Девять состояний: часы, будильник, ассистент, курсы, погода, новости, настройки, Telegram и первый запуск.</p>
+  </div>
+  <div class="legend">
+    <div><b>БОКОВАЯ</b>следующая функция</div>
+    <div><b>ЛИЦЕВАЯ</b>прокрутка вниз</div>
+    <div><b>ПИТАНИЕ</b>вкл / выкл</div>
+  </div>
+</header>
+
+<main class="grid">
+  <section>
+    <div class="device"><div class="screen">
+      <div class="status"><span>КУКУШКА</span><span><span class="sig"><i></i><i></i><i></i><i></i></span> 84%</span></div>
+      <div class="clock-main"><div class="time-smooth" aria-label="23 часа 57 минут">23:57</div></div>
+      <div class="clock-bottom"><span class="date">суббота · 12 декабря</span><span class="alarm">следующий <b>07:30</b> · подъём</span></div>
+    </div></div>
+    <div class="meta"><div class="num">01</div><div><h2>Часы</h2><p>Красные точки на весь экран. Одна строка `23:57`, дата слева, ближайший будильник справа.</p></div></div>
+  </section>
+
+  <section>
+    <div class="device"><div class="screen">
+      <div class="head"><div><div class="k">КУКУШКА</div><h2>Будильник</h2></div><div class="r">3 будильника<br>лучше через веб</div></div>
+      <div class="rule"></div>
+      <div class="alarm-grid">
+        <div class="alarm-hero"><div class="cap">Следующий · 7 ч 33 м</div><div class="big">07:30</div><div class="days"><span class="day">ПН</span><span class="day on">ВТ</span><span class="day on">СР</span><span class="day on">ЧТ</span><span class="day on">ПТ</span><span class="day">СБ</span><span class="day">ВС</span></div></div>
+        <div class="alarm-list">
+          <div class="alarm-row on"><div><span class="t">07:30</span><span class="n">Подъём</span></div><div class="sw"></div></div>
+          <div class="alarm-row on"><div><span class="t">09:15</span><span class="n">Кофе</span></div><div class="sw"></div></div>
+          <div class="alarm-row"><div><span class="t">22:45</span><span class="n">Выключить</span></div><div class="sw"></div></div>
+        </div>
+      </div>
+      <div class="hint"><span><b>БОКОВАЯ</b> — дальше</span><span><b>ЛИЦЕВАЯ</b> — вниз</span></div>
+    </div></div>
+    <div class="meta"><div class="num">02</div><div><h2>Будильник</h2><p>Слева — ближайший и дни недели, справа — список. Создание и правка в вебе или Telegram.</p></div></div>
+  </section>
+
+  <section>
+    <div class="device"><div class="screen">
+      <div class="head"><div><div class="k">КУКУШКА</div><h2>Ассистент</h2></div><div class="r">XIAOZHI · ОНЛАЙН<br>PTT</div></div>
+      <div class="rule"></div>
+      <div class="assist-grid">
+        <div class="mic-orb"><svg viewBox="0 0 24 32"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 15a7 7 0 0 0 14 0M12 22v7M8 29h8"/></svg></div>
+        <div>
+          <div class="assist-state">● Слушаю</div>
+          <div class="assist-sub">Говорите — я рядом</div>
+          <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="last-reply"><b>ПОСЛЕДНИЙ ОТВЕТ</b>«Поставил будильник на 7:30.»</div>
+        </div>
+      </div>
+      <div class="hint"><span><b>ЛИЦЕВАЯ</b> — стоп</span><span><b>БОКОВАЯ</b> — дальше</span></div>
+    </div></div>
+    <div class="meta"><div class="num">03</div><div><h2>Ассистент</h2><p>Слева — состояние и микрофон, справа — ответ. Кнопка вместо «вечно слушающего» микрофона.</p></div></div>
+  </section>
+
+  <section>
+    <div class="device"><div class="screen">
+      <div class="head"><div><div class="k">КУКУШКА</div><h2>Курсы</h2></div><div class="r">ЦБ · 12:30<br>RUB</div></div>
+      <div class="rule"></div>
+      <div class="fx-grid">
+        <div class="fx-card"><div class="p">USD <span>доллар</span></div><div class="v">92,41 <span class="d up">+0,32</span></div><div class="sub">ЦБ РФ · 12:30</div></div>
+        <div class="fx-card"><div class="p">EUR <span>евро</span></div><div class="v">100,08 <span class="d down">−0,14</span></div><div class="sub">ЦБ РФ · 12:30</div></div>
+        <div class="fx-card"><div class="p">CNY <span>юань</span></div><div class="v">12,74 <span class="d up">+0,06</span></div><div class="sub">ЦБ РФ · 12:30</div></div>
+        <div class="fx-card"><div class="p">GEL <span>лари</span></div><div class="v">34,10 <span class="d down">−0,08</span></div><div class="sub">НБГ · 12:30</div></div>
+      </div>
+      <div class="hint"><span><b>БОКОВАЯ</b> — дальше</span><span><b>ЛИЦЕВАЯ</b> — к погоде</span></div>
+    </div></div>
+    <div class="meta"><div class="num">04</div><div><h2>Курсы валют</h2><p>Четыре пары в сетке 2×2. Курс, дневное изменение и источник. При офлайне — кэш.</p></div></div>
+  </section>
+
+  <section>
+    <div class="device"><div class="screen">
+      <div class="head"><div><div class="k">КУКУШКА</div><h2>Погода</h2></div><div class="r">ОБНОВЛЕНО 12:31<br>ТБИЛИСИ</div></div>
+      <div class="rule"></div>
+      <div class="wx-grid">
+        <div class="wx-left">
+          <div><div class="wx-city">Тбилиси · сейчас</div><div class="wx-temp">7°</div><div class="wx-cond">Ясно · ощущается 5°</div><div class="wx-metrics"><span>ВЕТЕР<b>3,2 м/с</b></span><span>ВЛАЖ.<b>61%</b></span><span>ДАВЛ.<b>721</b></span></div></div>
+          <div class="sun"></div>
+        </div>
+        <div class="forecast">
+          <div class="fc"><div class="d">СБ</div><div class="v">7°</div><div class="p">ясно</div></div>
+          <div class="fc"><div class="d">ВС</div><div class="v">9°</div><div class="p">облачно</div></div>
+          <div class="fc"><div class="d">ПН</div><div class="v">6°</div><div class="p">дождь</div></div>
+        </div>
+      </div>
+      <div class="wx-ticker"><span>СЕГОДНЯ ДО 9° · ВЕЧЕРОМ ПРОХЛАДНО · ЗАВТРА БЕЗ ОСАДКОВ · В ГОРАХ ВЕТЕР</span></div>
+      <div class="hint" style="bottom:4px"><span><b>БОКОВАЯ</b> — дальше</span><span><b>ЛИЦЕВАЯ</b> — прогноз</span></div>
+    </div></div>
+    <div class="meta"><div class="num">05</div><div><h2>Погода</h2><p>Слева — текущая погода, справа — три дня. Внизу бегущая строка, как у новостей.</p></div></div>
+  </section>
+
+  <section>
+    <div class="device"><div class="screen">
+      <div class="head"><div><div class="k">КУКУШКА</div><h2>Новости</h2></div><div class="r">RSS · 12:31<br>● LIVE</div></div>
+      <div class="rule"></div>
+      <div class="news-grid">
+        <div><div class="headline">Мэрия <em>открыла</em> новый маршрут через центр</div><div class="news-sub">Автобусы пойдут по набережной с 15 декабря. Первые две недели — бесплатно для школьников.</div></div>
+        <div class="news-meta"><b>ГОРОД</b><span>2 мин назад</span><span>12:31</span></div>
+      </div>
+      <div class="news-ticker"><span><b>СРОЧНО</b> В городе откроют ещё один маршрут · Курс доллара снизился · Завтра обещают дождь ·</span></div>
+      <div class="hint" style="bottom:3px"><span><b>БОКОВАЯ</b> — дальше</span><span><b>ЛИЦЕВАЯ</b> — пауза</span></div>
+    </div></div>
+    <div class="meta"><div class="num">06</div><div><h2>Новости</h2><p>Крупный заголовок слева, источник справа, быстрая красная строка внизу. Скорость — в вебе.</p></div></div>
+  </section>
+
+  <section>
+    <div class="device"><div class="screen">
+      <div class="head"><div><div class="k">КУКУШКА</div><h2>Настройки</h2></div><div class="r">FW 0.1.0<br>ЛИЦЕВАЯ — ВНИЗ</div></div>
+      <div class="rule"></div>
+      <div class="settings-grid">
+        <div>
+          <div class="set-row sel"><div class="set-l"><span class="ico">◐</span>Экран</div><div class="set-v">35%<span class="chev"></span></div></div>
+          <div class="set-row"><div class="set-l"><span class="ico">◖</span>Звук</div><div class="set-v">70%<span class="chev"></span></div></div>
+          <div class="set-row"><div class="set-l"><span class="ico">⌁</span>Сеть</div><div class="set-v">Home<span class="chev"></span></div></div>
+        </div>
+        <div>
+          <div class="set-row"><div class="set-l"><span class="ico">✈</span>Telegram</div><div class="set-v">@bot<span class="chev"></span></div></div>
+          <div class="set-row"><div class="set-l"><span class="ico">↻</span>Обновления</div><div class="set-v">Проверить<span class="chev"></span></div></div>
+          <div class="set-row"><div class="set-l"><span class="ico">文</span>Язык</div><div class="set-v">English<span class="chev"></span></div></div>
+        </div>
+      </div>
+      <div class="hint"><span><b>БОКОВАЯ</b> — дальше</span><span><b>ЛИЦЕВАЯ</b> — вниз</span></div>
+    </div></div>
+    <div class="meta"><div class="num">07</div><div><h2>Настройки</h2><p>Шесть пунктов в две колонки. Всё остальное — в вебе, чтобы не мучить две кнопки.</p></div></div>
+  </section>
+
+  <section>
+    <div class="device"><div class="screen" style="background:#070708">
+      <div class="tg-top"><span><span style="color:var(--red)">●</span> Telegram</span><span>ЛИЧНЫЙ ЧАТ · /SAY</span></div>
+      <div class="tg-grid">
+        <div><div class="tg-avatar">С</div><div class="tg-name" style="margin-top:6px">Сергей говорит</div><div class="tg-meta">12:32 · личка</div></div>
+        <div><div class="tg-quote">«Игорь, <b>принеси кофе</b>. И не забудь про встречу в 10.»</div><div class="tg-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      </div>
+      <div class="hint"><span><b>ЛИЦЕВАЯ</b> — пауза</span><span><b>БОКОВАЯ</b> — дальше</span></div>
+    </div></div>
+    <div class="meta"><div class="num">08</div><div><h2>Telegram</h2><p>Личный чат и `/say`: имя отправителя, текст и голос. Без сервера и без семейного чата.</p></div></div>
+  </section>
+
+  <section>
+    <div class="device"><div class="screen">
+      <div class="head"><div><div class="k">ПЕРВЫЙ ЗАПУСК · ШАГ 1 ИЗ 3</div><h2>Подключите телефон</h2></div><div class="r">WI-FI 2.4 ГГЦ</div></div>
+      <div class="rule"></div>
+      <div class="setup-grid">
+        <div class="qr" id="qr"></div>
+        <div>
+          <div class="setup-title">К сети Кукушки</div>
+          <div class="setup-sub">Телефон сам откроет мастер настройки. После подключения AP исчезнет.</div>
+          <div class="setup-card"><div class="k">Сеть</div><div class="v">Kukushka-4821</div></div>
+          <div class="setup-card"><div class="k">Пароль</div><div class="v">cuckoo42</div></div>
+          <div class="setup-url">или <b>192.168.4.1</b></div>
+        </div>
+      </div>
+      <div class="setup-foot">QR — заглушка для эскиза</div>
+    </div></div>
+    <div class="meta"><div class="num">09</div><div><h2>Первый запуск</h2><p>Своя Wi-Fi-сеть, QR/адрес и пароль. Дальше — мастер: язык, сеть, часовой пояс, пароль.</p></div></div>
+  </section>
+</main>
+
+<footer style="margin-top:38px;border-top:1px solid var(--line);padding-top:16px;display:flex;justify-content:space-between;color:var(--muted);font-size:11px;letter-spacing:.06em">
+  <span>КУКУШКА · концепт-раскадровка 0.2 · 240×135</span>
+  <span>КРАСНЫЕ ТОЧКИ · БЕГУЩИЕ СТРОКИ · ГОЛОС</span>
+</footer>
+
+<script>
+const F={'0':['01110','10001','10011','10101','11001','10001','01110'],'1':['00100','01100','00100','00100','00100','00100','01110'],'2':['01110','10001','00001','00010','00100','01000','11111'],'3':['11111','00001','00001','01111','00001','00001','11111'],'4':['00010','00110','01010','10010','11111','00010','00010'],'5':['11111','10000','10000','11110','00001','00001','11110'],'6':['01110','10000','10000','11110','10001','10001','01110'],'7':['11111','00001','00010','00100','01000','01000','01000'],'8':['01110','10001','10001','01110','10001','10001','01110'],'9':['01110','10001','10001','01111','00001','00001','01110']};
+document.querySelectorAll('.digit').forEach(el=>{const p=F[el.dataset.d];el.innerHTML='';p.forEach(r=>[...r].forEach(b=>{const i=document.createElement('i');if(b==='0')i.className='off';el.appendChild(i)}))});
+const qr=document.getElementById('qr');const n=15;let seed=7;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const finder=(x<4&&y<4)||(x>n-5&&y<4)||(x<4&&y>n-5);const inner=finder&&(x===0||y===0||x===3||y===3||(x===1&&y===1)||(x===2&&y===1)||(x===1&&y===2)||(x===2&&y===2));seed=(seed*9301+49297)%233280;const on=finder?inner:seed>112000;const cell=document.createElement('i');if(!on)cell.className='w';qr.appendChild(cell)}
+</script>
+</body>
+</html>

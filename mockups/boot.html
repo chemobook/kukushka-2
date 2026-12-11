@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Кукушка — загрузочный экран</title>
+<style>
+  @font-face{font-family:'PT Narrow';src:url('fonts/PTSansNarrow-Bold.ttf');font-weight:700}
+  @font-face{font-family:'Roboto Cond';src:url('fonts/RobotoCondensed-Regular.ttf');font-weight:400}
+  @font-face{font-family:'Roboto Cond';src:url('fonts/RobotoCondensed-SemiBold.ttf');font-weight:600}
+  :root{--bg:#0b0b0c;--text:#f3eee4;--muted:#8b7f76;--red:#ff3b34;--line:#2a2a2e}
+  *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text)}
+  body{font-family:"Avenir Next Condensed","Helvetica Neue",Arial,sans-serif;padding:52px 60px 50px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:30px}
+  .kick{font-size:10px;letter-spacing:.24em;color:var(--red);text-transform:uppercase;font-weight:600}
+  h1{font-size:54px;line-height:.9;letter-spacing:-.04em;margin:9px 0 8px;font-weight:600}
+  .lead{font-size:14px;line-height:1.4;color:var(--muted);max-width:780px;margin:0}.lead b{color:var(--text);font-weight:500}
+  .note{text-align:right;font-size:10px;color:#6d6158;line-height:1.55;text-transform:uppercase;letter-spacing:.06em}
+  .grid{display:grid;grid-template-columns:repeat(2,720px);gap:42px}
+  .frame{width:720px;height:405px;background:#000;border-radius:14px;box-shadow:0 0 0 1px #39393c,0 0 0 8px #131315,0 22px 55px rgba(0,0,0,.55);overflow:hidden;position:relative}
+  .screen{width:240px;height:135px;transform:scale(3);transform-origin:top left;position:relative;overflow:hidden;background:#050505;border-radius:4px;color:var(--text);font-family:"PT Narrow",Arial,sans-serif}
+  .screen:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+  .status{display:flex;justify-content:space-between;padding:8px 9px 0;font-size:4.6px;letter-spacing:.2em;color:#6f6158;text-transform:uppercase;position:relative;z-index:2}
+  .status b{color:var(--red);font-weight:500}
+  .center{position:absolute;left:0;right:0;top:36px;text-align:center;z-index:1}
+  .brand{display:inline-block;font-size:33px;line-height:.9;letter-spacing:-.04em;color:#f4e9de;white-space:nowrap;border-bottom:1px solid var(--red);padding-bottom:8px}
+  .brand em{font-style:normal;color:var(--red)}
+  .rule{width:54px;height:1px;background:var(--red);margin:9px auto 7px}
+  .version{font-family:"Roboto Cond";font-weight:400;font-size:6.2px;line-height:1;letter-spacing:.16em;color:#c9b7aa;text-transform:uppercase;margin-top:12px}
+  .version b{color:#f0e3d6;font-weight:600}
+  .bootline{position:absolute;left:9px;right:9px;bottom:10px;height:1px;background:#2b1b19;z-index:2}
+  .bootline i{display:block;height:1px;width:34%;background:var(--red);animation:load 1.8s ease-in-out infinite}
+  @keyframes load{0%{width:8%}55%{width:62%}100%{width:92%}}
+  .bottom{position:absolute;left:9px;right:9px;bottom:14px;display:flex;justify-content:space-between;font-size:3.8px;letter-spacing:.12em;color:#62564f;text-transform:uppercase;z-index:2}
+  .bottom b{color:#9a887b;font-weight:500}
+  .meta{padding-top:12px;display:flex;gap:12px}.num{font-family:"SF Mono",Menlo,monospace;font-size:10px;color:var(--red);letter-spacing:.08em;padding-top:3px;min-width:20px}
+  .meta h2{font-size:15px;line-height:1.1;margin:0 0 4px;font-weight:600}.meta p{font-size:11px;line-height:1.4;color:var(--muted);margin:0}
+  footer{margin-top:28px;border-top:1px solid var(--line);padding-top:14px;display:flex;justify-content:space-between;font-size:9px;color:#6d6158;letter-spacing:.1em;text-transform:uppercase}
+</style>
+</head>
+<body>
+<header><div><div class="kick">Kukushka / boot / v2.0</div><h1>Загрузочный экран</h1><p class="lead">На включении: <b>Kukushka 2.0</b> и версия прошивки, подставленная при сборке. Английский вариант — на всех языках, кроме русского; на русском — <b>Кукушка 2.0</b>.</p></div><div class="note">240 × 135<br>no shadow<br>version from build</div></header>
+<main class="grid">
+  <section><div class="frame"><div class="screen">
+    <div class="status"><span>BOOT / <b>KUKUSHKA</b></span><span>EN · DE · ZH · ES · FIL</span></div>
+    <div class="center"><div class="brand">Kukushka <em>2.0</em></div><div class="version">FIRMWARE <b>v2.0.0</b> · BUILD 2026.12.12</div></div>
+    <div class="bootline"><i></i></div>
+    <div class="bottom"><span>Kukushka / StickS3</span><span><b>EN</b> DEFAULT</span></div>
+  </div></div><div class="meta"><div class="num">01</div><div><h2>English / все языки, кроме русского</h2><p>Брендовая строка не переводится. Версия `v2.0.0` берётся из прошивки, а не хардкодится.</p></div></div></section>
+
+  <section><div class="frame"><div class="screen">
+    <div class="status"><span>ЗАГРУЗКА / <b>КУКУШКА</b></span><span>RU</span></div>
+    <div class="center"><div class="brand">Кукушка <em>2.0</em></div><div class="version">ПРОШИВКА <b>v2.0.0</b> · СБОРКА 2026.12.12</div></div>
+    <div class="bootline"><i></i></div>
+    <div class="bottom"><span>Кукушка / StickS3</span><span><b>RU</b> ВЫБРАН</span></div>
+  </div></div><div class="meta"><div class="num">02</div><div><h2>Русский</h2><p>Локализованная брендовая строка. Версия и дата сборки остаются латиницей/цифрами.</p></div></div></section>
+</main>
+<footer><span>Кукушка · boot screen · 2.0</span><span>no shadow · 4bpp · version from build</span></footer>
+</body>
+</html>

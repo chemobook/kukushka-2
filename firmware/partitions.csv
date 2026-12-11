@@ -1,0 +1,19 @@
+# Kukushka 2.0 — M5Stack StickS3 (ESP32-S3, 8 MB flash, 8 MB PSRAM)
+# Partition layout: two OTA slots + NVS + future assets partition.
+#
+# 0x000000 bootloader
+# 0x009000 nvs        16 KB
+# 0x00d000 otadata     8 KB
+# 0x00f000 phy_init    4 KB
+# 0x010000 ota_0       3 MB
+# 0x310000 ota_1       3 MB
+# 0x610000 assets    1.9 MB  (web bundle / fonts / sounds, reserved)
+# 0x7f0000 (free 64 KB)
+#
+# Name,   Type, SubType,  Offset,   Size,     Flags
+nvs,      data, nvs,      0x9000,   0x4000,
+otadata,  data, ota,      0xd000,   0x2000,
+phy_init, data, phy,      0xf000,   0x1000,
+ota_0,    app,  ota_0,    0x10000,  0x300000,
+ota_1,    app,  ota_1,    0x310000, 0x300000,
+assets,   data, spiffs,   0x610000, 0x1e0000,

@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+
+# ESP-IDF build artifacts
+firmware/build/
+firmware/managed_components/
+firmware/dependencies.lock
+firmware/sdkconfig
+firmware/sdkconfig.old
+build/
+*.bin
+*.elf
+*.map
+*.o
+
+# Local secrets — never commit
+secrets.h
+secrets.c
+.env
+*.local
+
+# Scratch renders (final assets live in mockups/)
+out/
+
+# Editors
+.vscode/
+.idea/
+*.swp

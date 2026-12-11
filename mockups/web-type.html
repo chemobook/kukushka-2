@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Кукушка — типографика в вебе</title>
+<style>
+  @font-face{font-family:'PT Narrow';src:url('fonts/PTSansNarrow-Bold.ttf');font-weight:700}
+  @font-face{font-family:'PT Narrow';src:url('fonts/PTSansNarrow-Regular.ttf');font-weight:400}
+  @font-face{font-family:'Roboto Cond';src:url('fonts/RobotoCondensed-SemiBold.ttf');font-weight:600}
+  @font-face{font-family:'Roboto Cond';src:url('fonts/RobotoCondensed-Regular.ttf');font-weight:400}
+  @font-face{font-family:'Fira Cond';src:url('fonts/FiraSansCondensed-SemiBold.ttf');font-weight:600}
+  :root{--bg:#09090a;--panel:#121214;--line:#2a2a2e;--text:#f5f0e7;--muted:#958a81;--dim:#655c56;--red:#ff3b34;--green:#7fd49b}
+  *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text)}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;padding:32px}
+  .browser{width:1536px;height:820px;border:1px solid #333338;border-radius:14px;overflow:hidden;background:var(--bg);box-shadow:0 24px 80px rgba(0,0,0,.55)}
+  .chrome{height:46px;background:#1b1b1e;border-bottom:1px solid #2d2d31;display:flex;align-items:center;padding:0 16px;gap:18px}
+  .lights{display:flex;gap:7px}.lights i{width:11px;height:11px;border-radius:50%;display:block}.lights i:nth-child(1){background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+  .url{flex:1;max-width:520px;margin:0 auto;height:27px;border:1px solid #323237;background:#121214;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#8f837a;letter-spacing:.04em}.url b{color:#d9ccc0;font-weight:500}.url span{color:#5e544e;margin-left:6px}
+  .chrome .right{width:90px;display:flex;justify-content:flex-end;gap:8px}.chrome .right i{width:7px;height:7px;border-radius:50%;background:#3d3d42;display:block}
+  .app{display:flex;height:774px}
+  .sidebar{width:224px;flex:none;border-right:1px solid var(--line);background:#0d0d0f;padding:22px 16px 18px;display:flex;flex-direction:column}
+  .brand{display:flex;align-items:center;gap:10px;padding:0 6px 22px}.mark{width:28px;height:28px;border-radius:8px;background:#1b0b0a;border:1px solid #61211d;position:relative}.mark:before{content:"";position:absolute;left:7px;top:8px;width:4px;height:4px;background:var(--red);border-radius:50%;box-shadow:9px 0 0 var(--red),0 9px 0 var(--red),9px 9px 0 var(--red),4px 4px 0 rgba(255,59,52,.22),13px 4px 0 rgba(255,59,52,.22),4px 13px 0 rgba(255,59,52,.22),13px 13px 0 rgba(255,59,52,.22)}
+  .brand b{display:block;font-size:14px;letter-spacing:.08em;font-weight:600}.brand small{display:block;color:var(--dim);font-size:9px;letter-spacing:.16em;margin-top:3px}
+  .nav{font-size:13px;color:#a4978c}.nav .cap{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#5f5550;margin:14px 8px 8px}.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:6px;text-decoration:none;color:inherit;margin:2px 0;border:1px solid transparent}.nav a .ic{width:16px;text-align:center;color:#6f625b;font-size:13px}.nav a.on{background:#1b1110;border-color:#3d211e;color:#f4e9de}.nav a.on .ic{color:var(--red)}.nav a .b{margin-left:auto;font-size:9px;color:var(--red)}
+  .side-foot{margin-top:auto;border-top:1px solid var(--line);padding:14px 8px 0}.online{display:flex;align-items:center;gap:7px;font-size:11px;color:#c9bcb1}.online i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 7px rgba(127,212,155,.5)}.side-foot p{font-size:10px;color:#5e544e;margin:7px 0 0;line-height:1.45}.side-foot p b{color:#8d7f74;font-weight:500}
+  .main{flex:1;min-width:0;padding:24px 30px 22px;overflow:hidden}
+  .top{display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px}
+  .crumbs{font-size:10px;color:#645a54;letter-spacing:.12em;text-transform:uppercase}.crumbs b{color:#a09287;font-weight:500}
+  h1{font-size:30px;line-height:1;letter-spacing:-.03em;margin:9px 0 0;font-weight:600}
+  .actions{display:flex;gap:9px}.btn{border:1px solid #37373c;background:#19191c;color:#d7cac0;border-radius:6px;padding:10px 14px;font-size:12px;display:flex;align-items:center;gap:6px}.btn.primary{background:var(--red);border-color:var(--red);color:#170705;font-weight:600;box-shadow:0 4px 18px rgba(255,59,52,.18)}.btn.ghost{background:transparent}
+  .content{display:grid;grid-template-columns:510px 390px 310px;gap:20px;padding-top:18px;align-items:start}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:9px}
+  .phead{padding:13px 15px 11px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.phead .t{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#a09287}.phead .s{font-size:9px;color:#5e544e;letter-spacing:.06em}
+  .preview{padding:14px}.phone-wrap{display:flex;justify-content:center;padding:4px 0 10px}.screen-scaler{width:480px;height:270px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 8px #0b0b0c,0 0 0 9px #39393d,0 18px 40px rgba(0,0,0,.45)}
+  .screen{width:240px;height:135px;transform:scale(2);transform-origin:top left;background:#050505;position:relative;overflow:hidden;border-radius:6px;font-family:"Avenir Next Condensed","Helvetica Neue",Arial,sans-serif;color:var(--text)}
+  .status{display:flex;justify-content:space-between;padding:7px 8px 0;font-size:4.8px;letter-spacing:.14em;color:#8c7f76;text-transform:uppercase}.status .date{color:var(--red)}.status .r{display:flex;gap:4px;align-items:center}
+  .batt{display:inline-block;border:1px solid #9b8174;border-radius:1px;width:12px;height:6px;position:relative;margin-right:3px;vertical-align:-1px}.batt:after{content:"";position:absolute;left:6px;top:-2px;width:2px;height:2px;background:#9b8174;border-radius:0 1px 1px 0}.batt i{position:absolute;left:1px;top:1px;bottom:1px;width:7px;background:var(--red)}
+  .time{font-family:"PT Narrow";font-weight:700;font-size:88px;line-height:.8;color:var(--red);letter-spacing:-.035em;text-align:center;padding-top:2px;font-variant-numeric:tabular-nums}
+  .ticker{position:absolute;left:0;right:0;bottom:0;height:24px;background:#0e0504;border-top:1px solid #5b1d1a;display:flex;align-items:center;overflow:hidden}.ticker:before{content:"›››";color:var(--red);font-size:8px;letter-spacing:1px;padding:0 5px 0 8px}.ticker span{white-space:nowrap;font-family:"Roboto Cond";font-weight:400;font-size:6.4px;letter-spacing:.06em;color:#e5c7bd;text-transform:uppercase;transform:translateX(-3px)}.ticker b{color:var(--red);font-weight:600}
+  .pnote{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:11px;font-size:10px;color:#6b6059}.sync{display:flex;align-items:center;gap:5px;color:#9c8d81}.sync i{width:5px;height:5px;border-radius:50%;background:var(--green)}
+  .pactions{display:flex;gap:8px;margin-top:11px}.pactions .btn{flex:1;justify-content:center;font-size:11px;padding:9px}
+  .type{padding:14px}.sec{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#6e625a;margin:0 0 8px}
+  .font-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
+  .font-card{border:1px solid #35353a;border-radius:6px;background:#101012;padding:8px 7px 7px;cursor:default}.font-card.on{border-color:#8d2b26;background:#1b100f;box-shadow:inset 0 0 0 1px rgba(255,59,52,.1)}
+  .font-card .sample{font-size:30px;line-height:1;color:#f2e6db;white-space:nowrap;letter-spacing:-.03em}.font-card.on .sample{color:var(--red)}.font-card .n{font-size:9px;color:#9a8b80;margin-top:6px;line-height:1.2}.font-card.on .n{color:#e5d3c7}
+  .f-pt{font-family:"PT Narrow";font-weight:700}.f-rob{font-family:"Roboto Cond";font-weight:600}.f-fira{font-family:"Fira Cond";font-weight:600}
+  .subhead{display:flex;justify-content:space-between;align-items:center;margin:13px 0 7px;font-size:10px;color:#a99a8e}.subhead b{font-family:"SF Mono",Menlo,monospace;font-weight:400;color:#e4d7cb;font-size:10px}
+  .range{height:3px;border-radius:4px;background:#2b2b30;position:relative;margin:9px 0 10px}.range:before{content:"";position:absolute;left:0;top:0;bottom:0;width:64%;background:var(--red);border-radius:4px}.range:after{content:"";position:absolute;left:64%;top:50%;width:10px;height:10px;transform:translate(-50%,-50%);background:#f5eee4;border:2px solid var(--red);border-radius:50%}.range.g2:before{width:42%}.range.g2:after{left:42%}.range.g3:before{width:78%}.range.g3:after{left:78%}
+  .tick-font{display:flex;gap:5px;margin-bottom:12px}.tf{flex:1;border:1px solid #34343a;border-radius:5px;background:#101012;padding:6px 5px;font-size:12px;color:#cfc1b5;text-align:center}.tf.on{border-color:#6d2925;color:var(--red);background:#1b100f}.tf.rob{font-family:"Roboto Cond"}.tf.pt{font-family:"PT Narrow";font-weight:700}.tf.fira{font-family:"Fira Cond";font-weight:600}
+  .toggle-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #232327;font-size:11px;color:#b7a89c}.toggle{width:26px;height:14px;border-radius:99px;background:#2c2c31;position:relative}.toggle:after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#7f736b;top:2px;left:2px}.toggle.on{background:#4c1916}.toggle.on:after{left:14px;background:var(--red)}
+  .right{padding:14px}.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px}.theme{border:1px solid #34343a;border-radius:6px;padding:7px;background:#101012}.theme.on{border-color:#8d2b26}.theme .sw{height:22px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-family:"PT Narrow";font-weight:700;font-size:21px;line-height:1;background:#060606}.theme .nm{font-size:9px;color:#9a8b80;margin-top:5px}.theme.on .nm{color:#e6d3c7}
+  .ticker-demo{background:#0e0504;border:1px solid #5b1d1a;border-radius:4px;padding:7px 8px;margin-bottom:12px;overflow:hidden}.ticker-demo div{white-space:nowrap;font-family:"Roboto Cond";font-weight:400;font-size:10px;color:#e5c7bd;text-transform:uppercase;letter-spacing:.04em}.ticker-demo b{color:var(--red)}
+  .statline{display:flex;gap:6px;margin-top:10px}.stat{flex:1;border:1px solid #2a2a2f;border-radius:5px;padding:8px;background:#0f0f11}.stat .k{font-size:8px;color:#665b55;letter-spacing:.1em;text-transform:uppercase}.stat .v{font-family:"SF Mono",Menlo,monospace;font-size:13px;color:#e9ddd1;margin-top:3px}
+  .foot{margin-top:14px;font-size:9px;color:#5f5550;display:flex;justify-content:space-between}
+  .library{margin-top:13px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:11px 15px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .library .lt{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#a09287;flex:none}.library .lt b{display:block;color:#e7dbd0;font-size:12px;letter-spacing:.02em;text-transform:none;margin-top:3px;font-weight:500}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}.chips span{border:1px solid #34343a;border-radius:99px;padding:4px 8px;font-size:9px;color:#b8a99d;background:#101012}.chips span.on{border-color:#6d2925;color:#efd8ca;background:#1b100f}
+  .license{font-size:8px;color:#6f625a;text-align:right;line-height:1.5;letter-spacing:.04em;text-transform:uppercase;flex:none}
+</style>
+</head>
+<body>
+<div class="browser">
+  <div class="chrome"><div class="lights"><i></i><i></i><i></i></div><div class="url"><b>kukushka.local</b><span>/typography</span></div><div class="right"><i></i><i></i><i></i></div></div>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="mark"></div><div><b>КУКУШКА</b><small>STICKS3 · КОМНАТА</small></div></div>
+      <div class="nav"><div class="cap">Устройство</div><a href="#"><span class="ic">◫</span>Обзор</a><a href="#"><span class="ic">◉</span>Циферблат</a><a class="on" href="#"><span class="ic">Aa</span>Типографика</a><a href="#"><span class="ic">▤</span>Экраны <span class="b">7</span></a><div class="cap">Контент</div><a href="#"><span class="ic">⌁</span>Новости <span class="b">3</span></a><a href="#"><span class="ic">◌</span>Погода</a><a href="#"><span class="ic">₽</span>Валюты</a><a href="#"><span class="ic">◷</span>Будильники</a><div class="cap">Связь</div><a href="#"><span class="ic">✈</span>Telegram</a><a href="#"><span class="ic">↻</span>Обновления</a><a href="#"><span class="ic">⚙</span>Система</a></div>
+      <div class="side-foot"><div class="online"><i></i>Онлайн · Wi-Fi Home</div><p>192.168.1.42 · <b>v0.1.0</b><br>Батарея 84% · 23:57</p></div>
+    </aside>
+    <main class="main">
+      <div class="top"><div><div class="crumbs">Экран / <b>Типографика</b></div><h1>Выберите характер</h1></div><div class="actions"><button class="btn ghost">English ▾</button><button class="btn ghost">Сбросить</button><button class="btn primary">Отправить на часы →</button></div></div>
+      <div class="content">
+        <section class="panel">
+          <div class="phead"><span class="t">Живое превью</span><span class="s">240 × 135</span></div>
+          <div class="preview"><div class="phone-wrap"><div class="screen-scaler"><div class="screen">
+            <div class="status"><span><span class="batt"><i></i></span>85%</span><span class="date">СБ, 12 ДЕК</span><span class="r">WIFI ▮▮▯</span></div>
+            <div class="time">23:57</div>
+            <div class="ticker"><span>ПОГОДА +5° · <b>НОВОСТИ</b> МЭРИЯ ОТКРЫЛА МАРШРУТ · КУРС 92,41</span></div>
+          </div></div></div>
+          <div class="pnote"><span>PT Sans Narrow · 88 px · −3.5%</span><span class="sync"><i></i>Синхронизировано</span></div>
+          <div class="pactions"><button class="btn">Экспорт</button><button class="btn">Сравнить</button></div></div>
+        </section>
+
+        <section class="panel type">
+          <div class="phead"><span class="t">Типографика</span><span class="s">FLAT / ANTI-ALIAS</span></div>
+          <div class="type">
+            <div class="sec">Шрифт часов</div>
+            <div class="font-grid">
+              <div class="font-card on"><div class="sample f-pt">23:57</div><div class="n">PT Sans Narrow</div></div>
+              <div class="font-card"><div class="sample f-rob">23:57</div><div class="n">Roboto Condensed</div></div>
+              <div class="font-card"><div class="sample f-fira">23:57</div><div class="n">Fira Sans Condensed</div></div>
+            </div>
+            <div class="subhead"><span>Размер</span><b>88 px</b></div><div class="range"></div>
+            <div class="subhead"><span>Трекинг</span><b>−3,5%</b></div><div class="range g2"></div>
+            <div class="subhead"><span>Толщина</span><b>700</b></div><div class="range g3"></div>
+            <div class="toggle-row">Табличные цифры <span class="toggle on"></span></div>
+            <div class="toggle-row">Сглаживание 4bpp <span class="toggle on"></span></div>
+            <div class="sec" style="margin-top:14px">Шрифт бегущей строки</div>
+            <div class="tick-font"><span class="tf rob on">Roboto Cond</span><span class="tf pt">PT Narrow</span><span class="tf fira">Fira Cond</span></div>
+            <div class="subhead"><span>Размер строки</span><b>6,4 px</b></div><div class="range g2"></div>
+          </div>
+        </section>
+
+        <section class="panel right">
+          <div class="phead"><span class="t">Строка и темы</span><span class="s">CRIMSON</span></div>
+          <div class="right">
+            <div class="ticker-demo"><div><b>›››</b> ПОГОДА +5° · НОВОСТИ МЭРИЯ ОТКРЫЛА МАРШРУТ · КУРС 92,41</div></div>
+            <div class="sec">Цветовая тема</div>
+            <div class="theme-grid">
+              <div class="theme on"><div class="sw" style="color:#ff3b34">23:57</div><div class="nm">Crimson</div></div>
+              <div class="theme"><div class="sw" style="color:#ffb02e">23:57</div><div class="nm">Amber</div></div>
+              <div class="theme"><div class="sw" style="color:#36ff7e">23:57</div><div class="nm">Matrix</div></div>
+              <div class="theme"><div class="sw" style="color:#4bd8ff">23:57</div><div class="nm">Ice</div></div>
+            </div>
+            <div class="subhead"><span>Скорость строки</span><b>120 px/s</b></div><div class="range g2"></div>
+            <div class="toggle-row">Тень у цифр <span class="toggle"></span></div>
+            <div class="toggle-row">Свечение <span class="toggle"></span></div>
+            <div class="statline"><div class="stat"><div class="k">Шрифтов</div><div class="v">3</div></div><div class="stat"><div class="k">Размер</div><div class="v">~1.2 MB</div></div></div>
+            <div class="foot"><span>Только OFL-шрифты</span><span>4bpp</span></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="library">
+        <div class="lt">Библиотека шрифтов<b>3 OFL-семейства · 2 начертания</b></div>
+        <div class="chips"><span class="on">PT Sans Narrow</span><span>Roboto Condensed</span><span>Fira Sans Condensed</span><span>+ добавить позже</span></div>
+        <div class="license">OFL · можно хранить в GitHub<br>4bpp · без тени</div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

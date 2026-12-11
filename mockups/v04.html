@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Кукушка — плоские сегменты</title>
+<style>
+  :root{--bg:#0b0b0c;--line:#2a2a2e;--text:#f3eee4;--muted:#8b7f76;--red:#ff3b34}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text)}
+  body{font-family:"Avenir Next Condensed","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;padding:46px 56px 50px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:26px}
+  .kick{font-size:10px;letter-spacing:.24em;color:var(--red);text-transform:uppercase;font-weight:600}
+  h1{font-size:56px;line-height:.9;letter-spacing:-.04em;margin:9px 0 8px;font-weight:600}
+  .lead{font-size:14px;line-height:1.4;color:var(--muted);max-width:760px;margin:0}.lead b{color:var(--text);font-weight:500}
+  .note{text-align:right;font-size:10px;color:#6d6158;line-height:1.55;text-transform:uppercase;letter-spacing:.06em}
+  .stage{height:500px;display:flex;align-items:center;justify-content:center;position:relative;margin-top:4px}
+  .device{width:1000px;height:500px;border-radius:34px;position:relative;background:linear-gradient(145deg,#454548 0%,#29292c 35%,#171719 100%);box-shadow:0 35px 70px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.5);border:1px solid #4a4a4e}
+  .device:after{content:"";position:absolute;inset:0;border-radius:34px;pointer-events:none;background:linear-gradient(120deg,rgba(255,255,255,.09),transparent 28%,transparent 70%,rgba(255,255,255,.035));mix-blend-mode:screen}
+  .bezel{position:absolute;left:38px;top:60px;width:640px;height:374px;background:#09090a;border-radius:15px;box-shadow:inset 0 0 0 2px #202023,inset 0 8px 18px rgba(0,0,0,.8),0 0 0 1px #0c0c0d;overflow:hidden}
+  .screen{width:240px;height:135px;transform:scale(2.55);transform-origin:top left;position:relative;overflow:hidden;background:#050505;font-family:"Avenir Next Condensed","Helvetica Neue",Arial,sans-serif;color:var(--text);border-radius:4px}
+  .screen:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+  .top{height:18px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;border-bottom:1px solid #341b19;font-size:5px;letter-spacing:.14em;color:#bfae9f;text-transform:uppercase;position:relative;z-index:2}
+  .top .date{color:var(--red);font-size:5.5px;letter-spacing:.16em}.top .r{display:flex;gap:7px;align-items:center;color:#9c8a7d}
+  .batt{display:inline-block;border:1px solid #9b8174;border-radius:1px;width:12px;height:6px;position:relative;margin-right:3px;vertical-align:-1px}.batt:after{content:"";position:absolute;left:6px;top:-2px;width:2px;height:2px;background:#9b8174;border-radius:0 1px 1px 0}.batt i{position:absolute;left:1px;top:1px;bottom:1px;width:7px;background:var(--red)}
+  .clock-wrap{height:84px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+  .digits{display:flex;align-items:center;justify-content:center;gap:var(--gap)}
+  .digit{width:var(--dw);height:var(--dh);position:relative;flex:none}
+  .seg{position:absolute;border-radius:2px;background:#0b0202;opacity:.65}
+  .seg.on{background:var(--red);box-shadow:none}
+  .seg.a,.seg.d{left:calc(var(--dw)*.14);width:calc(var(--dw)*.72);height:var(--th)}
+  .seg.a{top:0}.seg.d{bottom:0}
+  .seg.g{left:calc(var(--dw)*.14);top:calc(var(--dh)*.5 - var(--th)/2);width:calc(var(--dw)*.72);height:var(--th)}
+  .seg.b,.seg.c,.seg.e,.seg.f{width:var(--th);height:calc(var(--dh)*.44)}
+  .seg.b,.seg.c{right:0}.seg.e,.seg.f{left:0}
+  .seg.b,.seg.f{top:calc(var(--dh)*.035)}.seg.c,.seg.e{bottom:calc(var(--dh)*.035)}
+  .colon{width:var(--cw);height:var(--ch);position:relative;flex:none}
+  .colon i{position:absolute;left:50%;width:var(--cd);height:var(--cd);transform:translateX(-50%);border-radius:50%;background:var(--red)}
+  .colon i:first-child{top:0}.colon i:last-child{bottom:0}
+  .six{--dw:29px;--dh:58px;--th:5px;--gap:5px;--cw:5px;--ch:25px;--cd:4px}
+  .four{--dw:43px;--dh:84px;--th:7px;--gap:8px;--cw:7px;--ch:35px;--cd:6px}
+  .ticker{position:absolute;left:0;right:0;bottom:0;height:24px;background:#0e0504;border-top:1px solid #5b1d1a;display:flex;align-items:center;overflow:hidden;z-index:2}
+  .ticker:before{content:"›››";color:var(--red);font-size:8px;letter-spacing:1px;padding:0 5px 0 8px;flex:none}
+  .ticker .tx{white-space:nowrap;font-size:6.4px;letter-spacing:.06em;color:#e5c7bd;text-transform:uppercase;padding-bottom:1px;transform:translateX(-3px)}
+  .ticker .tx b{color:var(--red);font-weight:600}
+  .brand{position:absolute;right:42px;top:118px;width:250px;text-align:left;color:#8b8b90;text-transform:uppercase}
+  .brand .k{font-size:58px;line-height:.8;font-weight:600;letter-spacing:-.08em;color:#5e5e63;text-shadow:0 1px 0 rgba(255,255,255,.12),0 -1px 0 rgba(0,0,0,.6)}
+  .brand .name{font-size:18px;letter-spacing:.24em;margin-top:12px;color:#b9b9be;text-shadow:0 1px 0 rgba(255,255,255,.08)}
+  .brand .sub{font-size:8px;letter-spacing:.18em;color:#6a6a70;margin-top:7px}
+  .brand .line{width:72px;height:1px;background:#5b5b60;margin-top:14px}
+  .side{position:absolute;right:-7px;top:172px;width:8px;height:64px;border-radius:3px;background:#0f0f10;border:1px solid #4a4a4f;box-shadow:0 0 0 2px #2b2b2e}
+  .side:after{content:"SIDE";position:absolute;left:17px;top:25px;font-size:7px;letter-spacing:.12em;color:#77777c}
+  .power{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:48px;height:8px;border-radius:4px;background:#101011;border:1px solid #4a4a4f}
+  .power:after{content:"POWER";position:absolute;left:56px;top:-2px;font-size:7px;letter-spacing:.12em;color:#77777c}
+  .front{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);width:92px;height:5px;border-radius:99px;background:#3a2523;box-shadow:0 0 0 1px #1a1110,inset 0 1px 0 rgba(255,255,255,.1)}
+  .front:after{content:"FRONT";position:absolute;left:108px;top:-3px;font-size:7px;letter-spacing:.12em;color:#77777c}
+  .flat-note{position:absolute;left:55px;top:18px;font-size:8px;letter-spacing:.14em;color:#8e8e93;text-transform:uppercase}
+  .flat-note b{color:var(--red);font-weight:500}
+  .variants{display:grid;grid-template-columns:repeat(2,460px);gap:28px;margin-top:26px}
+  .mini{background:#121214;border:1px solid #2b2b2f;border-radius:10px;padding:13px 15px 12px}
+  .mini-head{display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:.14em;color:#756a62;text-transform:uppercase;margin-bottom:8px}
+  .mini-head b{color:#e6d9cd;font-weight:500;letter-spacing:.02em;text-transform:none;font-size:11px}
+  .mini-screen{width:372px;height:209px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 5px #080809,0 0 0 6px #333338;margin:0 auto}
+  .mini-screen .screen{transform:scale(1.55);border-radius:0}
+  .mini p{font-size:10px;line-height:1.4;color:#80736a;margin:9px 0 0}
+  .mini p b{color:#d8cabe;font-weight:500}
+  footer{margin-top:25px;border-top:1px solid var(--line);padding-top:13px;display:flex;justify-content:space-between;font-size:9px;color:#6d6158;letter-spacing:.1em;text-transform:uppercase}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="kick">Kukushka / v0.4 / flat segments</div><h1>Без тени и свечения</h1><p class="lead">Тот же широкий корпус, но цифры стали <b>плоскими</b>: убраны drop-shadow, glow и размытие. Читаемость выше, картинка чище. Ниже — два режима: <b>23:57</b> и <b>23:57:05</b>.</p></div>
+  <div class="note">240 × 135<br>flat red<br>no glow</div>
+</header>
+
+<div class="stage">
+  <div class="device">
+    <div class="flat-note">KUKUSHKA / <b>FLAT LED</b></div>
+    <div class="bezel"><div class="screen">
+      <div class="top"><span><span class="batt"><i></i></span>85%</span><span class="date">СБ, 12 ДЕК</span><span class="r">WIFI ▮▮▯</span></div>
+      <div class="clock-wrap"><div class="digits six" data-time="14:38:05"></div></div>
+      <div class="ticker"><span class="tx">БЕГУЩАЯ СТРОКА НА M5STICK S3 · <b>ПРИВЕТ, МИР!</b> · ПОГОДА +5° · /SAY</span></div>
+    </div></div>
+    <div class="brand"><div class="k">K</div><div class="name">KUKUSHKA</div><div class="sub">M5STICKS3 INSIDE</div><div class="line"></div></div>
+    <div class="side"></div><div class="power"></div><div class="front"></div>
+  </div>
+</div>
+
+<div class="variants">
+  <div class="mini"><div class="mini-head"><span>Вариант A</span><b>23:57 · 4 цифры</b></div><div class="mini-screen"><div class="screen">
+    <div class="top"><span><span class="batt"><i></i></span>85%</span><span class="date">СБ, 12 ДЕК</span><span class="r">WIFI ▮▮▯</span></div>
+    <div class="clock-wrap"><div class="digits four" data-time="23:57"></div></div>
+    <div class="ticker"><span class="tx">ПОГОДА +5° · <b>НОВОСТИ</b> МЭРИЯ ОТКРЫЛА МАРШРУТ · КУРС 92,41</span></div>
+  </div></div><p><b>Крупнее и спокойнее.</b> Лучше для стола: время читается с расстояния, тикер не спорит с цифрами.</p></div>
+
+  <div class="mini"><div class="mini-head"><span>Вариант B</span><b>23:57:05 · 6 цифр</b></div><div class="mini-screen"><div class="screen">
+    <div class="top"><span><span class="batt"><i></i></span>85%</span><span class="date">СБ, 12 ДЕК</span><span class="r">WIFI ▮▮▯</span></div>
+    <div class="clock-wrap"><div class="digits six" data-time="23:57:05"></div></div>
+    <div class="ticker"><span class="tx">ПОГОДА +5° · <b>НОВОСТИ</b> МЭРИЯ ОТКРЫЛА МАРШРУТ · КУРС 92,41</span></div>
+  </div></div><p><b>Живее, но мельче.</b> Секунды добавляют движения; на 1.14″ с расстояния читаются хуже.</p></div>
+</div>
+
+<footer><span>Кукушка · v0.4 · flat segments</span><span>no glow · no drop shadow · 240×135</span></footer>
+
+<script>
+const SEG={'0':['a','b','c','d','e','f'],'1':['b','c'],'2':['a','b','g','e','d'],'3':['a','b','g','c','d'],'4':['f','g','b','c'],'5':['a','f','g','c','d'],'6':['a','f','g','e','c','d'],'7':['a','b','c'],'8':['a','b','c','d','e','f','g'],'9':['a','b','c','d','f','g']};
+document.querySelectorAll('.digits').forEach(box=>{const time=box.dataset.time;box.innerHTML='';[...time].forEach(ch=>{if(ch===':'){const c=document.createElement('span');c.className='colon';c.innerHTML='<i></i><i></i>';box.appendChild(c);return;}const d=document.createElement('span');d.className='digit';['a','b','c','d','e','f','g'].forEach(s=>{const i=document.createElement('i');i.className='seg '+s+' '+(SEG[ch].includes(s)?'on':'off');d.appendChild(i)});box.appendChild(d)})});
+</script>
+</body>
+</html>

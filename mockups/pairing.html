@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Кукушка — QR и XiaoZhi</title>
+<style>
+  @font-face{font-family:'PT Narrow';src:url('fonts/PTSansNarrow-Bold.ttf');font-weight:700}
+  @font-face{font-family:'Roboto Cond';src:url('fonts/RobotoCondensed-Regular.ttf');font-weight:400}
+  @font-face{font-family:'Roboto Cond';src:url('fonts/RobotoCondensed-SemiBold.ttf');font-weight:600}
+  :root{--bg:#0b0b0c;--text:#f3eee4;--muted:#8b7f76;--red:#ff3b34;--line:#2a2a2e}
+  *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text)}
+  body{font-family:"Avenir Next Condensed","Helvetica Neue",Arial,sans-serif;padding:52px 60px 50px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:30px}
+  .kick{font-size:10px;letter-spacing:.24em;color:var(--red);text-transform:uppercase;font-weight:600}
+  h1{font-size:54px;line-height:.9;letter-spacing:-.04em;margin:9px 0 8px;font-weight:600}
+  .lead{font-size:14px;line-height:1.4;color:var(--muted);max-width:780px;margin:0}.lead b{color:var(--text);font-weight:500}
+  .note{text-align:right;font-size:10px;color:#6d6158;line-height:1.55;text-transform:uppercase;letter-spacing:.06em}
+  .grid{display:grid;grid-template-columns:repeat(2,720px);gap:42px}
+  .frame{width:720px;height:405px;background:#000;border-radius:14px;box-shadow:0 0 0 1px #39393c,0 0 0 8px #131315,0 22px 55px rgba(0,0,0,.55);overflow:hidden;position:relative}
+  .screen{width:240px;height:135px;transform:scale(3);transform-origin:top left;position:relative;overflow:hidden;background:#050505;border-radius:4px;color:var(--text);font-family:"PT Narrow",Arial,sans-serif}
+  .screen:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+  .status{display:flex;justify-content:space-between;padding:7px 9px 0;font-size:4.6px;letter-spacing:.18em;color:#6f6158;text-transform:uppercase;position:relative;z-index:2}
+  .status b{color:var(--red);font-weight:500}
+  .title{padding:5px 9px 0;font-size:15px;line-height:1;font-weight:700;letter-spacing:-.01em;position:relative;z-index:2}
+  .sub{padding:3px 9px 0;font-size:4.4px;line-height:1.35;color:#88776c;letter-spacing:.03em;position:relative;z-index:2}
+  .body{display:grid;grid-template-columns:73px 1fr;gap:9px;margin:7px 9px 0;align-items:start;position:relative;z-index:2}
+  .qr{width:70px;height:70px;background:#f3e9dd;padding:4px;display:grid;grid-template-columns:repeat(21,1fr);grid-template-rows:repeat(21,1fr);gap:.6px}
+  .qr i{background:#100b08}.qr i.w{background:#f3e9dd}
+  .qr2{width:62px;height:62px}
+  .row{border:1px solid #342a25;border-radius:2px;padding:4px 5px;margin-bottom:3px}.row .k{font-size:3.4px;letter-spacing:.14em;color:#78675d;text-transform:uppercase}.row .v{font-family:"Roboto Cond";font-size:6px;color:#f4e8dc;margin-top:1px;letter-spacing:.02em}
+  .code{font-family:"Roboto Cond";font-weight:600;font-size:15px;letter-spacing:.12em;color:var(--red);margin-top:4px}
+  .url{font-size:3.8px;color:#a38d80;margin-top:3px;letter-spacing:.02em}.url b{color:var(--red);font-weight:500}
+  .bottom{position:absolute;left:9px;right:9px;bottom:7px;display:flex;justify-content:space-between;font-size:3.6px;color:#6b5b51;letter-spacing:.08em;text-transform:uppercase;z-index:2}
+  .bottom b{color:#9a887b;font-weight:500}
+  .meta{padding-top:12px;display:flex;gap:12px}.num{font-family:"SF Mono",Menlo,monospace;font-size:10px;color:var(--red);letter-spacing:.08em;padding-top:3px;min-width:20px}
+  .meta h2{font-size:15px;line-height:1.1;margin:0 0 4px;font-weight:600}.meta p{font-size:11px;line-height:1.4;color:var(--muted);margin:0}
+  footer{margin-top:28px;border-top:1px solid var(--line);padding-top:14px;display:flex;justify-content:space-between;font-size:9px;color:#6d6158;letter-spacing:.1em;text-transform:uppercase}
+</style>
+</head>
+<body>
+<header><div><div class="kick">Kukushka / pairing / v2.0</div><h1>QR и браузер</h1><p class="lead">Первый запуск: QR ведёт на локальный мастер. XiaoZhi по официальному гайду привязывается <b>6-значным кодом</b> в панели xiaozhi.me; QR — только shortcut к браузеру.</p></div><div class="note">240 × 135<br>local QR<br>cloud QR</div></header>
+<main class="grid">
+  <section><div class="frame"><div class="screen">
+    <div class="status"><span>KUKUSHKA / <b>SETUP</b></span><span>AP MODE</span></div>
+    <div class="title">Настройка часов</div>
+    <div class="sub">Сканируйте телефоном — откроется мастер.</div>
+    <div class="body">
+      <div class="qr" id="qr1"></div>
+      <div><div class="row"><div class="k">Сеть</div><div class="v">Kukushka-4821</div></div><div class="row"><div class="k">Пароль</div><div class="v">cuckoo42</div></div><div class="url">или <b>192.168.4.1</b></div><div class="url" style="color:#6f6158">Wi-Fi 2.4 ГГц</div></div>
+    </div>
+    <div class="bottom"><span>QR — заглушка в эскизе</span><span><b>ШАГ 1 / 3</b></span></div>
+  </div></div><div class="meta"><div class="num">01</div><div><h2>Первый запуск</h2><p>QR содержит одноразовый токен и ведёт на `192.168.4.1`. Пароль/SSID на экране; после настройки AP исчезает.</p></div></div></section>
+
+  <section><div class="frame"><div class="screen">
+    <div class="status"><span>XIAOZHI / <b>CLOUD</b></span><span>WAITING</span></div>
+    <div class="title">Подключить XiaoZhi</div>
+    <div class="sub">Код активации. Аккаунт — на xiaozhi.me.</div>
+    <div class="body" style="grid-template-columns:1fr">
+      <div><div class="code">K7-42-19</div><div class="url">1. Войдите в <b>xiaozhi.me</b><br>2. Add Device<br>3. Введите код</div><div class="row" style="margin-top:5px"><div class="k">Статус</div><div class="v">Ожидание привязки</div></div></div>
+    </div>
+    <div class="bottom"><span>QR — только на локальном экране</span><span><b>WAITING</b></span></div>
+  </div></div><div class="meta"><div class="num">02</div><div><h2>XiaoZhi</h2><p>Официальный flow: код активации и аккаунт xiaozhi.me. QR на первом экране — только к локальному мастеру.</p></div></div></section>
+</main>
+<footer><span>Кукушка · pairing · 2.0</span><span>QR + browser · no secrets in QR</span></footer>
+<script>
+function qr(el, seed0){const n=21;let s=seed0;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const finder=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);const border=finder&&(x===0||y===0||x===6||y===6||(x===1&&y===1)||(x===5&&y===1)||(x===1&&y===5)||(x===5&&y===5)||(x===2&&y===2)||(x===3&&y===2)||(x===4&&y===2)||(x===2&&y===3)||(x===2&&y===4));s=(s*9301+49297)%233280;const on=finder?border:s>112000;const c=document.createElement('i');if(!on)c.className='w';el.appendChild(c)}}
+qr(document.getElementById('qr1'),7);qr(document.getElementById('qr2'),19);
+</script>
+</body>
+</html>
