@@ -1,6 +1,6 @@
 # Кукушка (Kukushka)
 
-Настольные часы, RSS-ридер, погода, будильник и голосовой терминал на M5Stack StickS3. GitHub-репозиторий: [chemobook/kukushka](https://github.com/chemobook/kukushka).
+Настольные часы, RSS-ридер, погода, будильник и голосовой терминал на M5Stack StickS3. GitHub-репозиторий: [chemobook/Kukushka-2.0](https://github.com/chemobook/Kukushka-2.0).
 
 > **Статус:** согласование требований и дизайна. Код ещё не начат — сначала утверждаем эскизы и объём MVP.
 
