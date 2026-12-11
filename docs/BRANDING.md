@@ -9,7 +9,7 @@
 
 - **Русское:** Кукушка
 - **Латинское:** Kukushka
-- **GitHub-репозиторий:** `Kukushka_2.0`
+- **GitHub-репозиторий:** `kukushka-2`
 - **Устройство в сети:** `Kukushka-XXXX`
 - **mDNS:** `kukushka.local`
 - **Прошивка:** `kukushka.bin`
