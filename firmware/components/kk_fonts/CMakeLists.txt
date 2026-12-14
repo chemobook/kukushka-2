@@ -1,0 +1,27 @@
+idf_component_register(
+    SRCS
+        "src/kk_fonts.c"
+        "generated/kk_font_clock_88.c"
+        "generated/kk_font_clock_88_ptsans.c"
+        "generated/kk_font_clock_88_roboto.c"
+        "generated/kk_font_clock_64.c"
+        "generated/kk_font_clock_64_ptsans.c"
+        "generated/kk_font_clock_64_roboto.c"
+        "generated/kk_font_clock_88_barlow.c"
+        "generated/kk_font_clock_64_barlow.c"
+        "generated/kk_font_brand_33.c"
+        "generated/kk_font_ui_12.c"
+        "generated/kk_font_ui_16.c"
+        "generated/kk_font_ticker_23.c"
+        "generated/kk_font_ticker_36.c"
+        "generated/kk_font_message_48.c"
+        "generated/kk_font_message_64.c"
+        "generated/kk_font_emoji_24.c"
+        "generated/kk_font_temp_48.c"
+        "generated/kk_font_ui_10.c"
+        "generated/kk_font_news_cjk.c"
+        "generated/kk_font_ui_12_cjk.c"
+        "generated/kk_font_ui_10_cjk.c"
+    INCLUDE_DIRS "include"
+    REQUIRES lvgl__lvgl
+)

@@ -1,0 +1,415 @@
+[
+  {
+    "id": "casio-double",
+    "file": "01-casio-double.wav",
+    "name": "Casio: двойной писк",
+    "name_en": "Casio double beep",
+    "family": "Электронные часы",
+    "origin": "Casio F-91W, hourly time signal",
+    "pattern": "4096 Гц · 55 мс ×2 · пауза 65 мс",
+    "duration_ms": 175,
+    "recommended": false,
+    "events": [
+      {
+        "freq_hz": 4096,
+        "ms": 55,
+        "amp": 0.9,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 0
+      },
+      {
+        "freq_hz": 0.0,
+        "ms": 0,
+        "amp": 0.85,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 65
+      },
+      {
+        "freq_hz": 4096,
+        "ms": 55,
+        "amp": 0.9,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 0
+      }
+    ]
+  },
+  {
+    "id": "single-pip",
+    "file": "02-single-pip.wav",
+    "name": "Один пип",
+    "name_en": "Single pip",
+    "family": "Электронные часы",
+    "origin": "Timex/Citizen digital, типовой hourly chime",
+    "pattern": "1760 Гц · 130 мс",
+    "duration_ms": 130,
+    "recommended": false,
+    "events": [
+      {
+        "freq_hz": 1760,
+        "ms": 130,
+        "amp": 0.9,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 0
+      }
+    ]
+  },
+  {
+    "id": "double-soft",
+    "file": "03-double-soft.wav",
+    "name": "Двойной мягкий",
+    "name_en": "Soft double beep",
+    "family": "Электронные часы",
+    "origin": "Типовой цифровой hourly chime",
+    "pattern": "1760 Гц · 90 мс ×2 · пауза 120 мс",
+    "duration_ms": 300,
+    "recommended": false,
+    "events": [
+      {
+        "freq_hz": 1760,
+        "ms": 90,
+        "amp": 0.9,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 0
+      },
+      {
+        "freq_hz": 0.0,
+        "ms": 0,
+        "amp": 0.85,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 120
+      },
+      {
+        "freq_hz": 1760,
+        "ms": 90,
+        "amp": 0.9,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 0
+      }
+    ]
+  },
+  {
+    "id": "triple-beep",
+    "file": "04-triple-beep.wav",
+    "name": "Тройной писк",
+    "name_en": "Triple beep",
+    "family": "Электронные часы",
+    "origin": "Спортивные часы и фитнес-трекеры",
+    "pattern": "2637 Гц · 55 мс ×3 · пауза 65 мс",
+    "duration_ms": 295,
+    "recommended": false,
+    "events": [
+      {
+        "freq_hz": 2637,
+        "ms": 55,
+        "amp": 0.9,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 0
+      },
+      {
+        "freq_hz": 0.0,
+        "ms": 0,
+        "amp": 0.85,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 65
+      },
+      {
+        "freq_hz": 2637,
+        "ms": 55,
+        "amp": 0.9,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 0
+      },
+      {
+        "freq_hz": 0.0,
+        "ms": 0,
+        "amp": 0.85,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 65
+      },
+      {
+        "freq_hz": 2637,
+        "ms": 55,
+        "amp": 0.9,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 0
+      }
+    ]
+  },
+  {
+    "id": "rising-triad",
+    "file": "05-rising-triad.wav",
+    "name": "Восходящий",
+    "name_en": "Rising triad",
+    "family": "Уведомление",
+    "origin": "Уведомления современных гаджетов",
+    "pattern": "C6–E6–G6 (1047/1319/1568 Гц) · 95 мс ×3",
+    "duration_ms": 360,
+    "recommended": false,
+    "events": [
+      {
+        "freq_hz": 1046.5,
+        "ms": 95,
+        "amp": 0.85,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 0
+      },
+      {
+        "freq_hz": 0.0,
+        "ms": 0,
+        "amp": 0.85,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 30
+      },
+      {
+        "freq_hz": 1318.5,
+        "ms": 95,
+        "amp": 0.85,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 0
+      },
+      {
+        "freq_hz": 0.0,
+        "ms": 0,
+        "amp": 0.85,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 30
+      },
+      {
+        "freq_hz": 1568.0,
+        "ms": 110,
+        "amp": 0.85,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 0
+      }
+    ]
+  },
+  {
+    "id": "counting",
+    "file": "06-counting.wav",
+    "name": "Счётный: N писков",
+    "name_en": "Counting pips",
+    "family": "Счёт часа",
+    "origin": "По мотивам кукушки и ship's bells",
+    "pattern": "2093 Гц · 110 мс · N = час (1–12) · пауза 200 мс",
+    "duration_ms": 730,
+    "recommended": false,
+    "events": [
+      {
+        "freq_hz": 2093,
+        "ms": 110,
+        "amp": 0.85,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 0
+      },
+      {
+        "freq_hz": 0.0,
+        "ms": 0,
+        "amp": 0.85,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 200
+      },
+      {
+        "freq_hz": 2093,
+        "ms": 110,
+        "amp": 0.85,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 0
+      },
+      {
+        "freq_hz": 0.0,
+        "ms": 0,
+        "amp": 0.85,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 200
+      },
+      {
+        "freq_hz": 2093,
+        "ms": 110,
+        "amp": 0.85,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 0
+      }
+    ]
+  },
+  {
+    "id": "six-pips",
+    "file": "07-six-pips.wav",
+    "name": "Шесть пипов (BBC)",
+    "name_en": "Six pips",
+    "family": "Точное время",
+    "origin": "Greenwich Time Signal / BBC",
+    "pattern": "1000 Гц · 6 пипов с шагом 1 с, последний 500 мс",
+    "duration_ms": 5500,
+    "recommended": true,
+    "events": [
+      {
+        "freq_hz": 1000,
+        "ms": 100,
+        "amp": 0.8,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 0
+      },
+      {
+        "freq_hz": 0.0,
+        "ms": 0,
+        "amp": 0.85,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 900
+      },
+      {
+        "freq_hz": 1000,
+        "ms": 100,
+        "amp": 0.8,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 0
+      },
+      {
+        "freq_hz": 0.0,
+        "ms": 0,
+        "amp": 0.85,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 900
+      },
+      {
+        "freq_hz": 1000,
+        "ms": 100,
+        "amp": 0.8,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 0
+      },
+      {
+        "freq_hz": 0.0,
+        "ms": 0,
+        "amp": 0.85,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 900
+      },
+      {
+        "freq_hz": 1000,
+        "ms": 100,
+        "amp": 0.8,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 0
+      },
+      {
+        "freq_hz": 0.0,
+        "ms": 0,
+        "amp": 0.85,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 900
+      },
+      {
+        "freq_hz": 1000,
+        "ms": 100,
+        "amp": 0.8,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 0
+      },
+      {
+        "freq_hz": 0.0,
+        "ms": 0,
+        "amp": 0.85,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 900
+      },
+      {
+        "freq_hz": 1000,
+        "ms": 500,
+        "amp": 0.8,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 0
+      }
+    ]
+  },
+  {
+    "id": "pin-pon",
+    "file": "08-pin-pon.wav",
+    "name": "Пин-пон",
+    "name_en": "Pin-pon",
+    "family": "Мягкий звон",
+    "origin": "Японские дверные звонки и настенные часы",
+    "pattern": "E6 → C6 (1319/1047 Гц) · 480/620 мс, затухание",
+    "duration_ms": 1170,
+    "recommended": false,
+    "events": [
+      {
+        "freq_hz": 1318.5,
+        "ms": 480,
+        "amp": 0.8,
+        "timbre": "bell",
+        "decay_s": 0.22,
+        "gap_ms": 0
+      },
+      {
+        "freq_hz": 0.0,
+        "ms": 0,
+        "amp": 0.85,
+        "timbre": "sine",
+        "decay_s": 0.0,
+        "gap_ms": 70
+      },
+      {
+        "freq_hz": 1046.5,
+        "ms": 620,
+        "amp": 0.85,
+        "timbre": "bell",
+        "decay_s": 0.28,
+        "gap_ms": 0
+      }
+    ]
+  },
+  {
+    "id": "soft-bell",
+    "file": "09-soft-bell.wav",
+    "name": "Колокольчик",
+    "name_en": "Soft bell",
+    "family": "Мягкий звон",
+    "origin": "Apple Watch Chimes (Bells)",
+    "pattern": "C6 (1047 Гц) · 1,6 с, обертоны и затухание",
+    "duration_ms": 1600,
+    "recommended": false,
+    "events": [
+      {
+        "freq_hz": 1046.5,
+        "ms": 1600,
+        "amp": 0.9,
+        "timbre": "bell",
+        "decay_s": 0.55,
+        "gap_ms": 0
+      }
+    ]
+  }
+]

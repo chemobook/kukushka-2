@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050505">
+<title>Kukushka — калибровка экрана</title>
+<style>
+  :root { --bg:#050505; --panel:#0e0e0e; --line:#232323; --text:#f2f2f2; --muted:#8f8f8f; --accent:#FF3B34; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .wrap { max-width:760px; margin:0 auto; padding:24px 18px 60px; }
+  h1 { font-size:26px; margin:0 0 6px; letter-spacing:.01em; }
+  p { color:var(--muted); margin:0 0 18px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; margin:0 0 14px; }
+  h2 { font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); margin:0 0 12px; }
+  .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  @media (min-width:640px) { .grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+  button { appearance:none; border:1px solid #333; background:#141414; color:var(--text); border-radius:8px; padding:14px 10px; font:inherit; cursor:pointer; text-align:left; }
+  button:active { background:#1d1d1d; }
+  button.on { border-color:var(--accent); background:rgba(255,59,52,.12); }
+  button b { display:block; font-size:15px; }
+  button small { color:var(--muted); font-size:11px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; }
+  .row button { flex:1 1 150px; }
+  .num { display:flex; gap:8px; align-items:center; }
+  input[type=number] { width:90px; background:#0a0a0a; color:var(--text); border:1px solid #333; border-radius:8px; padding:10px; font:inherit; }
+  .muted { color:var(--muted); font-size:12px; }
+  .status { margin-top:14px; color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; }
+  .go { width:100%; margin-top:10px; padding:14px; background:var(--accent); color:#170504; border:0; font-weight:700; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Калибровка экрана</h1>
+  <p>Смотри на сами часы и нажимай варианты, пока изображение не встанет правильно. Изменения применяются сразу и сохраняются.</p>
+
+  <div class="panel">
+    <h2>Ориентация</h2>
+    <div class="grid" id="modes">
+      <button data-mode="0"><b>1</b><small>MV+MX</small></button>
+      <button data-mode="1"><b>2</b><small>MV+MY</small></button>
+      <button data-mode="2"><b>3</b><small>MV</small></button>
+      <button data-mode="3"><b>4</b><small>MV+MX+MY</small></button>
+    </div>
+    <div class="status" id="status">загрузка…</div>
+  </div>
+
+  <div class="panel">
+    <h2>Цвета</h2>
+    <div class="row">
+      <button data-toggle="invert"><b>Инверсия</b><small>белый фон ↔ чёрный</small></button>
+      <button data-toggle="bgr"><b>BGR</b><small>красный ↔ синий</small></button>
+      <button data-toggle="byte_swap"><b>Порядок байт</b><small>если цвета «рябью»</small></button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Сдвиг окна</h2>
+    <div class="num">
+      <label>X <input id="gapx" type="number" min="0" max="100" step="1"></label>
+      <label>Y <input id="gapy" type="number" min="0" max="100" step="1"></label>
+      <button id="gapapply" style="flex:1">Применить</button>
+    </div>
+    <p class="muted" style="margin:10px 0 0">Обычно 40 / 53. Меняй по 1 px, если картинка сдвинута.</p>
+  </div>
+
+  <button class="go" onclick="location.href='/'">Вернуться в интерфейс часов</button>
+</div>
+<script>
+(function(){
+  var state = { mode:0, invert:true, bgr:false, byte_swap:true, gap_x:40, gap_y:53 };
+  var AUTH_KEY = 'kukushka.auth.v1';
+  function savedPass() {
+    try { return sessionStorage.getItem(AUTH_KEY) || ''; } catch (e) { return ''; }
+  }
+  function savePass(v) {
+    try { v ? sessionStorage.setItem(AUTH_KEY, v) : sessionStorage.removeItem(AUTH_KEY); } catch (e) {}
+  }
+  function authHeaders() {
+    var p = savedPass();
+    return p ? { Authorization: 'Basic ' + btoa('admin:' + p) } : {};
+  }
+  async function askPassword() {
+    var p = window.prompt('Пароль администратора (показан на экране часов):');
+    if (!p) return false;
+    savePass(p);
+    return true;
+  }
+  async function api(url, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({}, opts.headers || {}, authHeaders());
+    var r = await fetch(url, opts);
+    if (r.status === 401) {
+      savePass('');
+      if (await askPassword()) {
+        opts.headers = Object.assign({}, opts.headers, authHeaders());
+        r = await fetch(url, opts);
+      }
+    }
+    return r;
+  }
+  function paint(){
+    document.querySelectorAll('[data-mode]').forEach(function(b){
+      b.classList.toggle('on', Number(b.dataset.mode) === state.mode);
+    });
+    document.querySelectorAll('[data-toggle]').forEach(function(b){
+      b.classList.toggle('on', !!state[b.dataset.toggle]);
+    });
+    document.getElementById('gapx').value = state.gap_x;
+    document.getElementById('gapy').value = state.gap_y;
+    document.getElementById('status').textContent =
+      'режим ' + (state.mode+1) + '/4 · инверсия ' + (state.invert?'вкл':'выкл') +
+      ' · BGR ' + (state.bgr?'вкл':'выкл') + ' · байты ' + (state.byte_swap?'swap':'как есть') +
+      ' · окно ' + state.gap_x + '/' + state.gap_y;
+  }
+  function apply(patch){
+    Object.assign(state, patch);
+    paint();
+    api('/api/v1/display', {
+      method:'PATCH',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(state)
+    }).then(function(r){
+      if (r.status === 401) document.getElementById('status').textContent = 'доступ закрыт: нужен пароль администратора';
+    }).catch(function(){});
+  }
+  api('/api/v1/display').then(function(r){
+    if (r.status === 401) throw new Error('unauthorized');
+    return r.json();
+  }).then(function(d){
+    state = d; paint();
+  }).catch(function(){
+    if (!savedPass()) document.getElementById('status').textContent = 'доступ закрыт: нужен пароль администратора';
+    paint();
+  });
+  document.querySelectorAll('[data-mode]').forEach(function(b){
+    b.onclick = function(){ apply({mode:Number(b.dataset.mode)}); };
+  });
+  document.querySelectorAll('[data-toggle]').forEach(function(b){
+    b.onclick = function(){ var k=b.dataset.toggle; var p={}; p[k]=!state[k]; apply(p); };
+  });
+  document.getElementById('gapapply').onclick = function(){
+    apply({
+      gap_x: Number(document.getElementById('gapx').value)||0,
+      gap_y: Number(document.getElementById('gapy').value)||0
+    });
+  };
+})();
+</script>
+</body>
+</html>

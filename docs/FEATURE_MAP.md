@@ -23,7 +23,7 @@
 | **Веб-интерфейс** | Типографика, каналы, погода, валюты, будильники, Telegram, XiaoZhi, сеть, OTA, языки | Браузер | MVP |
 | **Сеть** | AP `Kukushka-XXXX`, captive portal, Wi-Fi 2.4 ГГц, mDNS, QR/браузер | Устройство + веб | MVP |
 | **Boot** | `Kukushka 2.0` / `Кукушка 2.0`, версия прошивки, полное подчёркивание | Прошивка | MVP |
-| **Говорящие часы** | Точное время, «ку-ку», объявления Telegram, тихие часы | Веб | MVP |
+| **Говорящие часы** | Точное время, Ежечасный Сигнал (шесть пипов), объявления Telegram, тихие часы | Веб | MVP |
 | **Обновления** | GitHub Releases, две OTA-области, подпись, откат | Веб + GitHub | MVP |
 | **Языки** | English (default), ru, de, zh-Hans, es, fil | Настройки | MVP |
 | **Умный дом** | Через cloud-side MCP XiaoZhi, если интеграция подключена | XiaoZhi / сервер | P1 |
@@ -39,7 +39,7 @@ Kukushka App Shell
 ├── ClockService
 ├── AlarmService
 ├── ContentService (RSS / weather / FX)
-├── AnnouncementService (TTS / cuckoo)
+├── AnnouncementService (TTS / hourly chime)
 ├── TelegramService (BYOB, /say, /ask)
 ├── SpeechService (XiaoZhi TTS / cloud TTS / phrases)
 ├── XiaoZhi module (ASR / LLM / MCP)
@@ -76,7 +76,7 @@ Kukushka App Shell
 - OTA.
 
 ### M2. Голос и Telegram
-- TTS, время, «ку-ку».
+- TTS, время, Ежечасный Сигнал.
 - Telegram BYOB, `/say`, голосовые.
 - XiaoZhi, PTT, MCP. Wake word отключён.
 - `/ask` и `telegram.send`.

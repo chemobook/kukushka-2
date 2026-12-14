@@ -1,19 +1,45 @@
 # Kukushka 2.0 — M5Stack StickS3 (ESP32-S3, 8 MB flash, 8 MB PSRAM)
-# Partition layout: two OTA slots + NVS + future assets partition.
+# Partition layout: two OTA slots + a 28 KB NVS + future assets partition.
 #
-# 0x000000 bootloader
-# 0x009000 nvs        16 KB
-# 0x00d000 otadata     8 KB
-# 0x00f000 phy_init    4 KB
+# 0x000000 bootloader (20 KB in the current build; the partition table starts
+#          at 0x8000, so the bootloader must stay below 32 KB)
+# 0x008000 partition table
+# 0x009000 nvs        28 KB = 7 NVS pages (settings, alarms, clock, content cache)
 # 0x010000 ota_0       3 MB
 # 0x310000 ota_1       3 MB
 # 0x610000 assets    1.9 MB  (web bundle / fonts / sounds, reserved)
-# 0x7f0000 (free 64 KB)
+# 0x7f0000 otadata     8 KB  (moved from 0x00d000 out of the NVS growth area)
+# 0x7f2000 phy_init    4 KB  (moved from 0x00f000 out of the NVS growth area)
+# 0x7f3000 (free 52 KB)
 #
-# Name,   Type, SubType,  Offset,   Size,     Flags
-nvs,      data, nvs,      0x9000,   0x4000,
-otadata,  data, ota,      0xd000,   0x2000,
-phy_init, data, phy,      0xf000,   0x1000,
-ota_0,    app,  ota_0,    0x10000,  0x300000,
-ota_1,    app,  ota_1,    0x310000, 0x300000,
-assets,   data, spiffs,   0x610000, 0x1e0000,
+# Why NVS grows in place: the old table had nvs 0x9000..0xd000 (16 KB),
+# otadata at 0xd000..0xf000 and phy_init 0xf000..0x10000. Both are tiny
+# bookkeeping partitions with no fixed-offset requirement (ESP-IDF finds them by
+# type/subtype), so relocating them into the unused tail gap frees 48 KB
+# directly after NVS without touching the 3 MB OTA slots or the assets
+# partition. NVS can therefore grow to 0x9000..0x10000 (28 KB, +75%) while
+# keeping the same start offset. Layout arithmetic (8 MB = 0x800000):
+#   ota_0 0x10000 + 0x300000 = 0x310000
+#   ota_1 0x310000 + 0x300000 = 0x610000
+#   assets 0x610000 + 0x1e0000 = 0x7f0000
+#   otadata 0x7f0000 + 0x2000 = 0x7f2000
+#   phy_init 0x7f2000 + 0x1000 = 0x7f3000, 52 KB unused before the 8 MB end.
+#
+# Compatibility on an in-place USB reflash (README: "flash keeps NVS data"):
+# the NVS start offset does not move, so settings/alarms survive. On the first
+# boot with this table the three new NVS pages still contain the old otadata /
+# phy_init payload; nvs_page.cpp treats a non-NVS page header as
+# PageState::CORRUPT and PageManager::activatePage() erases it when the page is
+# needed, so NVS starts cleanly. A firmware-only OTA update cannot change the
+# partition table already in flash: the new firmware then sees the previous
+# 16 KB NVS and keeps working (nothing assumes the partition size), and the
+# larger layout takes effect only after a full USB flash. OTA slot offsets and
+# sizes are unchanged, so OTA updates themselves are not affected.
+#
+# Name,   Type, SubType,  Offset,    Size,     Flags
+nvs,      data, nvs,      0x9000,    0x7000,
+ota_0,    app,  ota_0,    0x10000,   0x300000,
+ota_1,    app,  ota_1,    0x310000,  0x300000,
+assets,   data, spiffs,   0x610000,  0x1e0000,
+otadata,  data, ota,      0x7f0000,  0x2000,
+phy_init, data, phy,      0x7f2000,  0x1000,

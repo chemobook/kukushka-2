@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  host-tests:
+    name: host tests, i18n and web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate translation catalogs
+        run: |
+          python3 tools/gen_i18n.py
+          python3 tools/validate_i18n.py
+          git diff --exit-code -- \
+            firmware/components/kk_i18n \
+            firmware/i18n/zh-Hans.glyphs.txt
+
+      - name: Check web JavaScript
+        run: |
+          node --check firmware/web/app.js
+          node --check tools/web_mock_server.mjs
+
+      - name: Build and run host tests
+        run: |
+          cmake -S tests/host -B build/host
+          cmake --build build/host --parallel
+          ./build/host/kk_tests
+          ./build/host/kk_content_backoff_tests
+          ./build/host/kk_cache_policy_tests
+
+  firmware:
+    name: firmware (esp32s3)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v5.5.6
+          target: esp32s3
+          path: firmware
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: kukushka-firmware
+          path: |
+            firmware/build/kukushka.bin
+            firmware/build/bootloader/bootloader.bin
+            firmware/build/partition_table/partition-table.bin
+            firmware/build/ota_data_initial.bin
+            firmware/build/flash_args
+          if-no-files-found: error

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10171c">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Kukushka 2.0 desk clock — local web interface">
+<title>Кукушка 2.0 — Desk clock</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="clock_fonts.css">
+</head>
+<body>
+<a class="skip-link" href="#view">Skip to content</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#/overview" aria-label="Кукушка 2.0 — Overview">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+          <rect x="1.5" y="1.5" width="21" height="21" rx="5.5" stroke="currentColor" stroke-opacity=".38"/>
+          <circle cx="8" cy="8" r="2" fill="currentColor"/>
+          <circle cx="16" cy="8" r="2" fill="currentColor" fill-opacity=".35"/>
+          <circle cx="8" cy="16" r="2" fill="currentColor" fill-opacity=".35"/>
+          <circle cx="16" cy="16" r="2" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="brand-type">
+        <span class="wordmark">Кукушка<sup>2.0</sup></span>
+      </span>
+    </a>
+
+    <nav class="tabs" aria-label="Main">
+      <a class="tab" data-route="overview" href="#/overview">Overview</a>
+      <a class="tab" data-route="clock" href="#/clock">Clock</a>
+      <a class="tab" data-route="content" href="#/content">Content</a>
+      <a class="tab" data-route="feeds" href="#/feeds">Feeds</a>
+      <a class="tab" data-route="alarms" href="#/alarms">Alarms</a>
+      <a class="tab" data-route="telegram" href="#/telegram">Telegram</a>
+      <a class="tab" data-route="network" href="#/network">Network</a>
+      <a class="tab" data-route="system" href="#/system">System</a>
+    </nav>
+
+    <div class="chrome-state">
+      <span class="chrome-clock"><span class="chrome-k">Device</span><time id="chrome-time">--:--</time></span>
+      <span class="ap-badge" id="ap-badge" hidden><span class="dot"></span>AP MODE</span>
+      <button class="btn ghost sm auth-btn" id="auth-btn" type="button" title="Enter the admin password shown on the clock screen">Sign in</button>
+    </div>
+  </div>
+</header>
+
+<div id="banners">
+  <div class="offline-banner" id="offline-banner" hidden role="status">
+    <span class="offline-dot" aria-hidden="true"></span>
+    <div class="banner-copy">
+      <strong>Connection lost</strong>
+      <span>The clock is not responding. Check that you are still on its Wi-Fi.</span>
+    </div>
+    <button class="btn sm" id="retry-btn" type="button">Retry</button>
+  </div>
+
+  <div class="ringing-banner" id="ringing-banner" hidden role="alert">
+    <span class="ring-dot" aria-hidden="true"></span>
+    <div class="banner-copy">
+      <strong id="ring-label">Alarm</strong>
+      <span id="ring-sub">The alarm is ringing on the clock</span>
+    </div>
+    <div class="ring-actions">
+      <button class="btn sm" id="ring-snooze" type="button">Snooze 5 min</button>
+      <button class="btn sm primary" id="ring-stop" type="button">Stop</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="view" tabindex="-1">
+  <div class="loading"><span class="spinner" aria-hidden="true"></span>Loading Kukushka…</div>
+</main>
+
+<nav class="bottom-tabs" aria-label="Primary">
+  <a data-route="overview" href="#/overview">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.2"/></svg>
+    <span>Overview</span>
+  </a>
+  <a data-route="clock" href="#/clock">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2" stroke-linecap="round"/></svg>
+    <span>Clock</span>
+  </a>
+  <a data-route="content" href="#/content">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 5a14 14 0 0 1 14 14M5 11a8 8 0 0 1 8 8" stroke-linecap="round"/><circle cx="6" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg>
+    <span>Content</span>
+  </a>
+  <a data-route="feeds" href="#/feeds">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 5a14 14 0 0 1 14 14M5 11a8 8 0 0 1 8 8" stroke-linecap="round"/><circle cx="6" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg>
+    <span>Feeds</span>
+  </a>
+  <a data-route="alarms" href="#/alarms">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z" stroke-linejoin="round"/><path d="M10 19a2 2 0 0 0 4 0" stroke-linecap="round"/></svg>
+    <span>Alarms</span>
+  </a>
+  <a data-route="telegram" href="#/telegram">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M21 3 3 10.5l6 2.2L11 19l3-5.4 5.5-7.2Z" stroke-linejoin="round"/><path d="m9 12.7 8-7.4" stroke-linecap="round"/></svg>
+    <span>Telegram</span>
+  </a>
+  <a data-route="network" href="#/network">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3.5 8.8a13 13 0 0 1 17 0M6.7 12.3a8.5 8.5 0 0 1 10.6 0M10 15.8a3.8 3.8 0 0 1 4 0" stroke-linecap="round"/><circle cx="12" cy="19.2" r="1.2" fill="currentColor" stroke="none"/></svg>
+    <span>Network</span>
+  </a>
+  <a data-route="system" href="#/system">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke-linecap="round"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+    <span>System</span>
+  </a>
+</nav>
+
+<div id="modal-root"></div>
+<div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
