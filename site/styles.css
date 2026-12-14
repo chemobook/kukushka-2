@@ -60,7 +60,6 @@ h1, h2, h3, p, figure { margin: 0; }
 .button { cursor: pointer; border: 0; display: inline-flex; align-items: center; justify-content: space-between; gap: 22px; padding: 12px 17px; min-height: 46px; border-radius: 7px; font-weight: 680; text-decoration: none; }
 .primary { background: var(--accent); color: var(--accent-ink); }
 .primary:hover { background: #ffa792; }
-.hero-note { margin-top: 14px; color: var(--muted); font-size: 13px; }
 .shot-frame, .gallery a { display: block; background: #0e1416; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .shot-top { display: flex; align-items: center; gap: 16px; padding: 11px 15px; color: var(--muted); border-bottom: 1px solid var(--line); }
 .shot-top > span:first-child { display: inline-flex; gap: 4px; }
