@@ -65,6 +65,7 @@ endfunction()
 
 kk_web_add_gzip_asset("index.html")
 kk_web_add_gzip_asset("app.js")
+kk_web_add_gzip_asset("locale.js")
 kk_web_add_gzip_asset("style.css")
 kk_web_add_gzip_asset("display.html")
 kk_web_add_gzip_asset("clock_fonts.css")

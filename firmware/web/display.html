@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#050505">
-<title>Kukushka — калибровка экрана</title>
+<title>Kukushka — Display calibration</title>
+<script src="/locale.js"></script>
 <style>
   :root { --bg:#050505; --panel:#0e0e0e; --line:#232323; --text:#f2f2f2; --muted:#8f8f8f; --accent:#FF3B34; }
   * { box-sizing:border-box; }
@@ -32,43 +33,48 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Калибровка экрана</h1>
-  <p>Смотри на сами часы и нажимай варианты, пока изображение не встанет правильно. Изменения применяются сразу и сохраняются.</p>
+  <h1>Display calibration</h1>
+  <p>Watch the clock itself and try the options until the image lines up. Changes apply and are saved immediately.</p>
 
   <div class="panel">
-    <h2>Ориентация</h2>
+    <h2>Orientation</h2>
     <div class="grid" id="modes">
       <button data-mode="0"><b>1</b><small>MV+MX</small></button>
       <button data-mode="1"><b>2</b><small>MV+MY</small></button>
       <button data-mode="2"><b>3</b><small>MV</small></button>
       <button data-mode="3"><b>4</b><small>MV+MX+MY</small></button>
     </div>
-    <div class="status" id="status">загрузка…</div>
+    <div class="status" id="status">Loading…</div>
   </div>
 
   <div class="panel">
-    <h2>Цвета</h2>
+    <h2>Colors</h2>
     <div class="row">
-      <button data-toggle="invert"><b>Инверсия</b><small>белый фон ↔ чёрный</small></button>
-      <button data-toggle="bgr"><b>BGR</b><small>красный ↔ синий</small></button>
-      <button data-toggle="byte_swap"><b>Порядок байт</b><small>если цвета «рябью»</small></button>
+      <button data-toggle="invert"><b>Inversion</b><small>white background ↔ black</small></button>
+      <button data-toggle="bgr"><b>BGR</b><small>red ↔ blue</small></button>
+      <button data-toggle="byte_swap"><b>Byte order</b><small>if colors are garbled</small></button>
     </div>
   </div>
 
   <div class="panel">
-    <h2>Сдвиг окна</h2>
+    <h2>Window offset</h2>
     <div class="num">
       <label>X <input id="gapx" type="number" min="0" max="100" step="1"></label>
       <label>Y <input id="gapy" type="number" min="0" max="100" step="1"></label>
-      <button id="gapapply" style="flex:1">Применить</button>
+      <button id="gapapply" style="flex:1">Apply</button>
     </div>
-    <p class="muted" style="margin:10px 0 0">Обычно 40 / 53. Меняй по 1 px, если картинка сдвинута.</p>
+    <p class="muted" style="margin:10px 0 0">Usually 40 / 53. Adjust by 1 px if the image is shifted.</p>
   </div>
 
-  <button class="go" onclick="location.href='/'">Вернуться в интерфейс часов</button>
+  <button class="go" onclick="location.href='/'">Back to the clock interface</button>
 </div>
 <script>
 (function(){
+  const locale = window.KukushkaLocale;
+  const tr = locale.text;
+  locale.staticPage(document.body);
+  function title() { document.title = tr("Kukushka") + " — " + tr("Display calibration"); }
+  title();
   var state = { mode:0, invert:true, bgr:false, byte_swap:true, gap_x:40, gap_y:53 };
   var AUTH_KEY = 'kukushka.auth.v1';
   function savedPass() {
@@ -82,7 +88,7 @@
     return p ? { Authorization: 'Basic ' + btoa('admin:' + p) } : {};
   }
   async function askPassword() {
-    var p = window.prompt('Пароль администратора (показан на экране часов):');
+    var p = window.prompt(tr('Admin password (shown on the clock screen):'));
     if (!p) return false;
     savePass(p);
     return true;
@@ -110,9 +116,9 @@
     document.getElementById('gapx').value = state.gap_x;
     document.getElementById('gapy').value = state.gap_y;
     document.getElementById('status').textContent =
-      'режим ' + (state.mode+1) + '/4 · инверсия ' + (state.invert?'вкл':'выкл') +
-      ' · BGR ' + (state.bgr?'вкл':'выкл') + ' · байты ' + (state.byte_swap?'swap':'как есть') +
-      ' · окно ' + state.gap_x + '/' + state.gap_y;
+      tr('mode ') + (state.mode+1) + '/4 · ' + tr('inversion ') + (state.invert?tr('On'):tr('Off')) +
+      ' · BGR ' + (state.bgr?tr('On'):tr('Off')) + ' · ' + tr('bytes ') + (state.byte_swap?tr('swap'):tr('native')) +
+      ' · ' + tr('window ') + state.gap_x + '/' + state.gap_y;
   }
   function apply(patch){
     Object.assign(state, patch);
@@ -122,7 +128,7 @@
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify(state)
     }).then(function(r){
-      if (r.status === 401) document.getElementById('status').textContent = 'доступ закрыт: нужен пароль администратора';
+      if (r.status === 401) document.getElementById('status').textContent = tr('Admin password required');
     }).catch(function(){});
   }
   api('/api/v1/display').then(function(r){
@@ -130,9 +136,15 @@
     return r.json();
   }).then(function(d){
     state = d; paint();
+    fetch('/api/v1/config', { headers: authHeaders() })
+      .then(r => r.ok ? r.json() : null)
+      .then(config => {
+        if (config) { locale.set(config.lang, true); title(); paint(); }
+      }).catch(function(){});
+
   }).catch(function(){
-    if (!savedPass()) document.getElementById('status').textContent = 'доступ закрыт: нужен пароль администратора';
-    paint();
+    if (!savedPass()) document.getElementById('status').textContent = tr('Admin password required');
+    else paint();
   });
   document.querySelectorAll('[data-mode]').forEach(function(b){
     b.onclick = function(){ apply({mode:Number(b.dataset.mode)}); };

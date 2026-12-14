@@ -44,6 +44,8 @@ extern const unsigned char _binary_index_html_gz_start[] asm("_binary_index_html
 extern const unsigned char _binary_index_html_gz_end[] asm("_binary_index_html_gz_end");
 extern const unsigned char _binary_app_js_gz_start[] asm("_binary_app_js_gz_start");
 extern const unsigned char _binary_app_js_gz_end[] asm("_binary_app_js_gz_end");
+extern const unsigned char _binary_locale_js_gz_start[] asm("_binary_locale_js_gz_start");
+extern const unsigned char _binary_locale_js_gz_end[] asm("_binary_locale_js_gz_end");
 extern const unsigned char _binary_style_css_gz_start[] asm("_binary_style_css_gz_start");
 extern const unsigned char _binary_style_css_gz_end[] asm("_binary_style_css_gz_end");
 extern const unsigned char _binary_clock_fonts_css_gz_start[] asm("_binary_clock_fonts_css_gz_start");
@@ -75,6 +77,7 @@ typedef struct {
 
 static const kk_asset_t ASSET_INDEX = KK_ASSET_HTML(index_html);
 static const kk_asset_t ASSET_APP_JS = KK_ASSET_JS(app_js);
+static const kk_asset_t ASSET_LOCALE_JS = KK_ASSET_JS(locale_js);
 static const kk_asset_t ASSET_STYLE_CSS = KK_ASSET_CSS(style_css);
 static const kk_asset_t ASSET_CLOCK_FONTS_CSS = KK_ASSET_CSS(clock_fonts_css);
 static const kk_asset_t ASSET_DISPLAY_HTML = KK_ASSET_HTML(display_html);
@@ -283,6 +286,8 @@ static esp_err_t asset_handler(httpd_req_t *req)
 
     if (strcmp(path, "/app.js") == 0) {
         asset = &ASSET_APP_JS;
+    } else if (strcmp(path, "/locale.js") == 0) {
+        asset = &ASSET_LOCALE_JS;
     } else if (strcmp(path, "/style.css") == 0) {
         asset = &ASSET_STYLE_CSS;
     } else if (strcmp(path, "/clock_fonts.css") == 0) {
@@ -553,7 +558,12 @@ static esp_err_t config_patch_handler(httpd_req_t *req)
         }
     }
     if ((v = cJSON_GetObjectItem(root, "lang"))) {
-        kk_settings_set_lang(v->valuestring);
+        esp_err_t err = kk_settings_set_lang(v->valuestring);
+        if (err != ESP_OK) {
+            cJSON_Delete(root);
+            send_error(req, "500 Internal Server Error", "language_save_failed", esp_err_to_name(err));
+            return ESP_OK;
+        }
         kk_i18n_set_lang(v->valuestring);
     }
     if ((v = cJSON_GetObjectItem(root, "device_name")) && cJSON_IsString(v)) {
@@ -1141,7 +1151,12 @@ static esp_err_t setup_complete_handler(httpd_req_t *req)
             send_error(req, "400 Bad Request", "invalid_value", "unknown language");
             return ESP_OK;
         }
-        kk_settings_set_lang(lang->valuestring);
+        esp_err_t err = kk_settings_set_lang(lang->valuestring);
+        if (err != ESP_OK) {
+            cJSON_Delete(root);
+            send_error(req, "500 Internal Server Error", "language_save_failed", esp_err_to_name(err));
+            return ESP_OK;
+        }
         kk_i18n_set_lang(lang->valuestring);
     }
     if (name && cJSON_IsString(name) && name->valuestring[0]) {
@@ -2278,6 +2293,7 @@ esp_err_t kk_web_init(void)
     register_uri(s_server, "/", HTTP_GET, asset_handler);
     register_uri(s_server, "/setup", HTTP_GET, asset_handler);
     register_uri(s_server, "/app.js", HTTP_GET, asset_handler);
+    register_uri(s_server, "/locale.js", HTTP_GET, asset_handler);
     register_uri(s_server, "/style.css", HTTP_GET, asset_handler);
     register_uri(s_server, "/clock_fonts.css", HTTP_GET, asset_handler);
     register_uri(s_server, "/favicon.ico", HTTP_GET, asset_handler);

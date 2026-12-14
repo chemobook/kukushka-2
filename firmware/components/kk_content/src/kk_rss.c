@@ -175,10 +175,10 @@ static void decode_entities(char *dst, size_t dst_size, const char *src)
             i += bytes;
             continue;
         }
-        struct {
+        static const struct {
             const char *ent;
             char ch;
-        } static const map[] = {
+        } map[] = {
             {"&amp;", '&'}, {"&lt;", '<'}, {"&gt;", '>'}, {"&quot;", '"'},
             {"&apos;", '\''}, {"&#39;", '\''}, {"&#x27;", '\''}, {"&nbsp;", ' '},
         };

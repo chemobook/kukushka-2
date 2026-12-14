@@ -1,5 +1,6 @@
 !(function () {
   "use strict";
+  const l10n = window.KukushkaLocale;
   var e = "/api/v1",
     t = [
       "overview",
@@ -15,10 +16,10 @@
     a = { overview: !0, clock: !0 },
     s = { overview: !0, content: !0, feeds: !0 },
     n = {
-      0: "Clear sky",
+      0: l10n.text("Clear sky"),
       1: "Mainly clear",
-      2: "Partly cloudy",
-      3: "Overcast",
+      2: l10n.text("Partly cloudy"),
+      3: l10n.text("Overcast"),
       45: "Fog",
       48: "Rime fog",
       51: "Light drizzle",
@@ -46,13 +47,13 @@
     },
     i = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"],
     r = [
-      "Sunday",
-      "Monday",
-      "Tuesday",
-      "Wednesday",
-      "Thursday",
-      "Friday",
-      "Saturday",
+      l10n.text("Sunday"),
+      l10n.text("Monday"),
+      l10n.text("Tuesday"),
+      l10n.text("Wednesday"),
+      l10n.text("Thursday"),
+      l10n.text("Friday"),
+      l10n.text("Saturday"),
     ],
     o = [
       { code: "en", name: "English" },
@@ -141,7 +142,7 @@
     h =
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3.5 8.8a13 13 0 0 1 17 0M6.7 12.3a8.5 8.5 0 0 1 10.6 0M10 15.8a3.8 3.8 0 0 1 4 0" stroke-linecap="round"/><circle cx="12" cy="19.2" r="1.2" fill="currentColor" stroke="none"/></svg>',
     b =
-      '<div class="loading"><span class="spinner" aria-hidden="true"></span>Loading Kukushka…</div>',
+      l10n.markup('<div class="loading"><span class="spinner" aria-hidden="true"></span>Loading Kukushka…</div>'),
     w = {
       route: "overview",
       booted: !1,
@@ -262,10 +263,10 @@
   function C(e) {
     return (
       {
-        ap: "AP mode",
-        connecting: "Connecting",
-        connected: "Connected",
-        offline: "Offline",
+        ap: l10n.text("AP mode"),
+        connecting: l10n.text("Connecting"),
+        connected: l10n.text("Connected"),
+        offline: l10n.text("Offline"),
       }[e] || "Unknown"
     );
   }
@@ -345,13 +346,13 @@
           ),
         ).sort()
       : [];
-    if (t || !a.length) return "Once";
-    if (7 === a.length) return "Every day";
+    if (t || !a.length) return l10n.text("Once");
+    if (7 === a.length) return l10n.text("Every day");
     var s = a.join(",");
     return "1,2,3,4,5" === s
       ? "Mon–Fri"
       : "0,6" === s
-        ? "Weekend"
+        ? l10n.text("Weekend")
         : a
             .map(function (e) {
               return i[e];
@@ -395,7 +396,7 @@
         (n.innerHTML =
           '<span class="toast-mark" aria-hidden="true"></span><span class="toast-msg">' +
           k(e) +
-          '</span><button type="button" class="toast-close" aria-label="Dismiss notification">&times;</button>'),
+          l10n.markup('</span><button type="button" class="toast-close" aria-label="Dismiss notification">&times;</button>')),
         s.appendChild(n));
       var i = setTimeout(r, a || 4600);
       n.querySelector(".toast-close").addEventListener("click", r);
@@ -478,14 +479,14 @@
     var e = g("#auth-btn");
     if (e) {
       var t = !!authPassword();
-      ((e.textContent = t ? "Sign out" : "Sign in"),
+      ((e.textContent = t ? l10n.text("Sign out") : l10n.text("Sign in")),
         e.setAttribute(
           "aria-label",
-          t ? "Sign out of the web interface" : "Sign in to the web interface",
+          t ? l10n.text("Sign out of the web interface") : l10n.text("Sign in to the web interface"),
         ),
         (e.title = t
           ? "Sign out — the password is kept only for this browser tab"
-          : "Enter the admin password shown on the clock screen"));
+          : l10n.text("Enter the admin password shown on the clock screen")));
     }
   }
   function authSignOut() {
@@ -501,17 +502,17 @@
       <div class="modal-backdrop" id="auth-backdrop">
         <div class="modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
           <form id="auth-form">
-            <h2 id="auth-title">Sign in</h2>
-            <label for="auth-pass">Password</label>
+            <h2 id="auth-title">${l10n.text("Sign in")}</h2>
+            <label for="auth-pass">${l10n.text("Password")}</label>
             <div class="auth-password-row">
               <input id="auth-pass" name="password" type="text" autocomplete="current-password"
                      autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16" required
                      aria-describedby="auth-hint">
-              <button id="auth-visibility" type="button">Hide</button>
+              <button id="auth-visibility" type="button">${l10n.text("Hide")}</button>
             </div>
-            <p id="auth-hint">Find the admin password on the clock’s Setup screens. From the time screen, hold the side button to open Setup.</p>
+            <p id="auth-hint">${l10n.text("Find the admin password on the clock’s Setup screens. From the time screen, hold the side button to open Setup.")}</p>
             <p class="auth-error" id="auth-error" role="alert" hidden></p>
-            <button id="auth-submit" type="submit">Sign in</button>
+            <button id="auth-submit" type="submit">${l10n.text("Sign in")}</button>
           </form>
         </div>
       </div>`;
@@ -524,7 +525,7 @@
     visibility.addEventListener("click", function () {
       const hide = a.type === "text";
       a.type = hide ? "password" : "text";
-      visibility.textContent = hide ? "Show" : "Hide";
+      visibility.textContent = hide ? l10n.text("Show") : l10n.text("Hide");
     });
     a.focus();
     t.addEventListener("submit", async function (e) {
@@ -543,17 +544,17 @@
         (authSet(i),
           (authPrompt = null),
           authButton(),
-          U("Signed in to the clock", "success", 2600),
+          U(l10n.text("Signed in to the clock"), "success", 2600),
           we(),
           done(!0));
       } catch (e) {
         ((s.textContent =
           "wrong" === (e && e.auth)
-            ? "Wrong password. Try again."
-            : "The clock did not answer. Check the connection and try again."),
+            ? l10n.text("Wrong password. Try again.")
+            : l10n.text("The clock did not answer. Check the connection and try again.")),
           (s.hidden = !1),
           (n.disabled = !1),
-          (n.textContent = "Sign in"),
+          (n.textContent = l10n.text("Sign in")),
           a.select());
       }
     });
@@ -563,7 +564,7 @@
     var e = g("#modal-root");
     if (e) {
       e.innerHTML =
-        '<div class="modal-backdrop" id="pw-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="pw-title"><form id="pw-form"><div class="modal-head"><h2 id="pw-title">Change admin password</h2><button type="button" class="modal-close" aria-label="Close dialog">&times;</button></div><div class="modal-body"><p class="modal-desc">The new password must be 8–16 printable characters. Other browsers and phones keep using the old password until you sign in again there.</p><div class="field"><label class="field-label" for="pw-current">Current password</label><input class="input" id="pw-current" type="password" autocomplete="current-password" required></div><div class="field"><label class="field-label" for="pw-new">New password</label><input class="input" id="pw-new" type="password" autocomplete="new-password" minlength="8" maxlength="16" required></div><div class="field"><label class="field-label" for="pw-repeat">Repeat new password</label><input class="input" id="pw-repeat" type="password" autocomplete="new-password" minlength="8" maxlength="16" required></div><div class="auth-error" id="pw-error" role="alert" hidden></div></div><div class="modal-foot"><div></div><div class="right"><button type="button" class="btn ghost" data-pw-cancel="1">Cancel</button><button class="btn primary" type="submit" id="pw-submit">Save password</button></div></div></form></div></div>';
+        l10n.markup('<div class="modal-backdrop" id="pw-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="pw-title"><form id="pw-form"><div class="modal-head"><h2 id="pw-title">Change admin password</h2><button type="button" class="modal-close" aria-label="Close dialog">&times;</button></div><div class="modal-body"><p class="modal-desc">The new password must be 8–16 printable characters. Other browsers and phones keep using the old password until you sign in again there.</p><div class="field"><label class="field-label" for="pw-current">Current password</label><input class="input" id="pw-current" type="password" autocomplete="current-password" required></div><div class="field"><label class="field-label" for="pw-new">New password</label><input class="input" id="pw-new" type="password" autocomplete="new-password" minlength="8" maxlength="16" required></div><div class="field"><label class="field-label" for="pw-repeat">Repeat new password</label><input class="input" id="pw-repeat" type="password" autocomplete="new-password" minlength="8" maxlength="16" required></div><div class="auth-error" id="pw-error" role="alert" hidden></div></div><div class="modal-foot"><div></div><div class="right"><button type="button" class="btn ghost" data-pw-cancel="1">Cancel</button><button class="btn primary" type="submit" id="pw-submit">Save password</button></div></div></form></div></div>');
       document.body.classList.add("modal-open");
       var t = g("#pw-backdrop", e),
         a = g("#pw-form", e),
@@ -573,7 +574,7 @@
         r = g("#pw-error", e),
         o = g("#pw-submit", e),
         c = function () {
-          ((r.hidden = !0), (o.disabled = !1), (o.textContent = "Save password"));
+          ((r.hidden = !0), (o.disabled = !1), (o.textContent = l10n.text("Save password")));
         };
       (g(".modal-close", t).addEventListener("click", we),
         g("[data-pw-cancel]", t).addEventListener("click", we),
@@ -587,15 +588,15 @@
             return ((r.textContent = "Enter the current password."), void (r.hidden = !1));
           if (n.value.length < 8 || n.value.length > 16)
             return (
-              (r.textContent = "The new password must be 8–16 characters."),
+              (r.textContent = l10n.text("The new password must be 8–16 characters.")),
               void (r.hidden = !1)
             );
           if (n.value !== i.value)
             return (
-              (r.textContent = "The new passwords do not match."),
+              (r.textContent = l10n.text("The new passwords do not match.")),
               void (r.hidden = !1)
             );
-          ((o.disabled = !0), (o.textContent = "Saving…"), (r.hidden = !0));
+          ((o.disabled = !0), (o.textContent = l10n.text("Saving…")), (r.hidden = !0));
           try {
             (await I("/admin/password", {
               method: "POST",
@@ -605,12 +606,12 @@
               authSet(n.value),
               authButton(),
               we(),
-              U("Admin password changed", "success", 3200));
+              U(l10n.text("Admin password changed"), "success", 3200));
           } catch (e) {
             ((t =
               "wrong_password" === (e && e.code)
-                ? "The current password is wrong."
-                : (e && e.message) || "Could not change the password."),
+                ? l10n.text("The current password is wrong.")
+                : (e && e.message) || l10n.text("Could not change the password.")),
               (r.textContent = t),
               (r.hidden = !1),
               c());
@@ -661,7 +662,7 @@
       if (t === "/config" && a.body && typeof a.body.theme === "string") {
         X();
         if (w.route === "clock") {
-          q("stale", "Updating…");
+          q("stale", l10n.text("Updating…"));
           w.screen.timer = setTimeout(J, 250);
         }
       } else if (s !== "GET") {
@@ -673,7 +674,7 @@
         "AbortError" === l.name &&
           (l.message = "The clock took too long to respond."),
         l.status ||
-          (W(), a.silent || U(l.message || "Connection lost", "error")),
+          (W(), a.silent || U(l.message || l10n.text("Connection lost"), "error")),
         l
       );
     } finally {
@@ -749,7 +750,7 @@
       G("device-hm", s.hhmm || "--:--"),
       G("device-date", E(s.date_iso)),
       G("timezone", s.tz || i.tz || "—"),
-      G("wifi-ssid", a.ssid || "Not connected"),
+      G("wifi-ssid", a.ssid || l10n.text("Not connected")),
       G("wifi-ip", a.ip || "—"),
       G("wifi-rssi", N(a.rssi)),
       G("wifi-state", C(a.state)),
@@ -766,7 +767,7 @@
               ":" +
               x(n.next.minute) +
               (n.next.label ? " · " + n.next.label : "")
-          : "No alarms",
+          : l10n.text("No alarms"),
       ),
       G("next-alarm-in", n.next ? _(n.next.in_s) : ""),
       y('[data-live="wifi-bars"]').forEach(function (e) {
@@ -794,7 +795,7 @@
               ? "The clock is serving its own Wi-Fi access point"
               : ""));
         }
-        document.title = (t.hhmm ? t.hhmm + " · " : "") + "Кукушка 2.0";
+        document.title = (t.hhmm ? t.hhmm + " · " : "") + l10n.text("Kukushka 2.0");
       })(),
       V());
   }
@@ -804,14 +805,14 @@
       var t = w.status && w.status.ringing;
       if (t) {
         e.hidden = !1;
-        var a = t.label || "Alarm " + (t.alarm_id || ""),
+        var a = t.label || l10n.text("Alarm ") + (t.alarm_id || ""),
           s = g("#ring-label");
         s && (s.textContent = a);
         var n = g("#ring-sub");
         n &&
           (n.textContent = t.snoozed
             ? "Snoozed — the clock will ring again soon"
-            : "The alarm is ringing on the clock right now");
+            : l10n.text("The alarm is ringing on the clock right now"));
       } else e.hidden = !0;
     }
   }
@@ -852,7 +853,7 @@
   function J() {
     if (
       (X(),
-      q("stale", "Updating…"),
+      q("stale", l10n.text("Updating…")),
       a[w.route] && !document.hidden && !w.screen.busy)
     ) {
       var t = ++w.screen.token;
@@ -874,9 +875,9 @@
             var i = new Uint8Array(await n.arrayBuffer());
             if (i.byteLength < 64800) throw new Error("Short screen frame");
             ((w.screen.frame = i),
-              t === w.screen.token && ($(i), q("live", "Snapshot"), j()));
+              t === w.screen.token && ($(i), q("live", l10n.text("Snapshot")), j()));
           } catch (e) {
-            (t === w.screen.token && q("error", "Screen unavailable"),
+            (t === w.screen.token && q("error", l10n.text("Screen unavailable")),
               e instanceof TypeError && W());
           } finally {
             (clearTimeout(s), (w.screen.busy = !1));
@@ -892,7 +893,7 @@
         (w.alarmsLoaded = !0),
         (w.alarmsError = null));
     } catch (e) {
-      w.alarmsError = e.message || "Could not load alarms";
+      w.alarmsError = e.message || l10n.text("Could not load alarms");
     } finally {
       w.alarmsLoading = !1;
     }
@@ -1060,6 +1061,22 @@
       };
     }
   }
+  function languageSettings() {
+    const current = w.config?.lang || w.status?.lang || "en";
+    const languages = w.languages?.items || o;
+    const options = languages.map(({ code, name }) =>
+      `<option value="${k(code)}"${code === current ? " selected" : ""}>${k(name)}</option>`
+    ).join("");
+    return `<section class="panel" style="margin-top:16px">
+      <div class="panel-head"><span class="panel-title">${l10n.text("Language settings")}</span></div>
+      <div class="panel-body"><div class="field">
+        <label for="interface-language">${l10n.text("Interface language")}</label>
+        <select class="input" id="interface-language">${options}</select>
+        <p class="hint">${l10n.text("Web pages are available in English and Russian.")}</p>
+      </div><button class="btn primary" type="button" data-action="save-language">${l10n.text("Save language")}</button></div>
+    </section>`;
+  }
+
   function ce() {
     (t.includes(w.route) || (w.route = "overview"),
       document.body.classList.toggle("is-setup", "setup" === w.route),
@@ -1095,12 +1112,12 @@
             (D = u.next),
             (H = le(
               "",
-              "Overview",
+              l10n.text("Overview"),
               "",
-              '<a class="btn ghost" href="#/clock">Edit clock face</a><button class="btn" type="button" data-action="overview-refresh">Refresh</button>',
+              l10n.markup('<a class="btn ghost" href="#/clock">Edit clock face</a><button class="btn" type="button" data-action="overview-refresh">Refresh</button>'),
             )),
             (B =
-              '<div class="status-grid"><article class="stat-card time-card wide"><div class="stat-k"><span>Device time</span><span class="' +
+              l10n.markup('<div class="status-grid"><article class="stat-card time-card wide"><div class="stat-k"><span>Device time</span><span class="') +
               (r.synced ? "dot ok" : "dot warn") +
               '"></span></div><div class="time-inline"><div class="stat-v big" data-live="device-hms">' +
               k(r.hms || "--:--:--") +
@@ -1109,69 +1126,69 @@
               '</span></div><div class="stat-sub"><span data-live="device-date">' +
               k(E(r.date_iso)) +
               '</span><span class="sep">·</span>' +
-              (r.synced ? "Time synced" : "Waiting for time sync") +
-              '</div></article><article class="stat-card"><div class="stat-k">Firmware</div><div class="stat-v" data-live="fw">' +
+              (r.synced ? l10n.text("Time synced") : l10n.text("Waiting for time sync")) +
+              l10n.markup('</div></article><article class="stat-card"><div class="stat-k">Firmware</div><div class="stat-v" data-live="fw">') +
               k(y) +
-              '</div><div class="stat-sub">Build <span class="mono" data-live="build">' +
+              l10n.markup('</div><div class="stat-sub">Build <span class="mono" data-live="build">') +
               k(T) +
-              '</span><span class="sep">·</span>Generation ' +
+              l10n.markup('</span><span class="sep">·</span>Generation ') +
               k(n.generation || "—") +
-              '</div></article><article class="stat-card"><div class="stat-k">Uptime</div><div class="stat-v" data-live="uptime">' +
+              l10n.markup('</div></article><article class="stat-card"><div class="stat-k">Uptime</div><div class="stat-v" data-live="uptime">') +
               k(S(n.uptime_s)) +
-              '</div><div class="stat-sub">Since the last reboot</div></article><article class="stat-card"><div class="stat-k"><span>Wi-Fi</span><span class="wifi-state ' +
+              l10n.markup('</div><div class="stat-sub">Since the last reboot</div></article><article class="stat-card"><div class="stat-k"><span>Wi-Fi</span><span class="wifi-state ') +
               L(i.state) +
               '" data-live="wifi-state">' +
               C(i.state) +
               '</span></div><div class="stat-v small" data-live="wifi-ssid">' +
-              k(i.ssid || "Not connected") +
+              k(i.ssid || l10n.text("Not connected")) +
               '</div><div class="stat-line"><span class="lbl">IP</span><span class="val" data-live="wifi-ip">' +
               k(i.ip || "—") +
-              '</span></div><div class="stat-line"><span class="lbl">Signal</span><span class="val"><span data-live="wifi-bars">' +
+              l10n.markup('</span></div><div class="stat-line"><span class="lbl">Signal</span><span class="val"><span data-live="wifi-bars">') +
               A(i.rssi) +
               '</span> <span data-live="wifi-rssi">' +
               k(N(i.rssi)) +
-              '</span></span></div></article><article class="stat-card"><div class="stat-k">Memory</div><div class="mem-row"><div class="mem-item"><span class="mem-k">Internal free</span><span class="mem-v" data-live="heap">' +
+              l10n.markup('</span></span></div></article><article class="stat-card"><div class="stat-k">Memory</div><div class="mem-row"><div class="mem-item"><span class="mem-k">Internal free</span><span class="mem-v" data-live="heap">') +
               k(z(n.heap_internal == null ? n.heap_free : n.heap_internal)) +
-              '</span></div><div class="mem-item"><span class="mem-k">PSRAM free</span><span class="mem-v" data-live="psram">' +
+              l10n.markup('</span></div><div class="mem-item"><span class="mem-k">PSRAM free</span><span class="mem-v" data-live="psram">') +
               k(z(n.psram_free)) +
-              '</span></div></div><div class="stat-sub">Internal RAM and PSRAM available to the firmware</div></article><article class="stat-card wide"><div class="stat-k"><span>Device</span><span class="muted">' +
+              l10n.markup('</span></div></div><div class="stat-sub">Internal RAM and PSRAM available to the firmware</div></article><article class="stat-card wide"><div class="stat-k"><span>Device</span><span class="muted">') +
               (w.setup && w.setup.completed
-                ? "Setup complete"
-                : "Setup needed") +
+                ? l10n.text("Setup complete")
+                : l10n.text("Setup needed")) +
               '</span></div><div class="stat-v small" data-live="device-name">' +
               k(n.device_name || b.device_name || "Kukushka") +
-              '</div><div class="stat-sub">Language <span data-live="lang">' +
+              l10n.markup('</div><div class="stat-sub">Language <span data-live="lang">') +
               k(P(n.lang || b.lang)) +
-              '</span><span class="sep">·</span>Timezone <span data-live="timezone">' +
+              l10n.markup('</span><span class="sep">·</span>Timezone <span data-live="timezone">') +
               k(r.tz || b.tz || "—") +
-              '</span><span class="sep">·</span>Next alarm <span data-live="next-alarm">' +
+              l10n.markup('</span><span class="sep">·</span>Next alarm <span data-live="next-alarm">') +
               k(
                 D
                   ? x(D.hour) +
                       ":" +
                       x(D.minute) +
                       (D.label ? " · " + D.label : "")
-                  : "No alarms",
+                  : l10n.text("No alarms"),
               ) +
               "</span></div></article></div>"),
             (W =
-              '<section class="panel actions-panel"><div class="panel-head"><span class="panel-title">Quick actions</span><span class="panel-meta">Device commands</span></div><div class="panel-body" style="display:block"><div class="action-row"><div class="action-copy"><b>Reboot the clock</b><span>Restart the firmware and reconnect in a few seconds.</span></div><button class="btn" type="button" data-action="reboot">Reboot</button></div><div class="action-row"><div class="action-copy"><b>Factory reset</b><span>Erase settings and alarms, then return to first-run AP mode.</span></div><button class="btn danger" type="button" data-action="factory-reset">Factory reset</button></div></div></section>'),
+              l10n.markup('<section class="panel actions-panel"><div class="panel-head"><span class="panel-title">Quick actions</span><span class="panel-meta">Device commands</span></div><div class="panel-body" style="display:block"><div class="action-row"><div class="action-copy"><b>Reboot the clock</b><span>Restart the firmware and reconnect in a few seconds.</span></div><button class="btn" type="button" data-action="reboot">Reboot</button></div><div class="action-row"><div class="action-copy"><b>Factory reset</b><span>Erase settings and alarms, then return to first-run AP mode.</span></div><button class="btn danger" type="button" data-action="factory-reset">Factory reset</button></div></div></section>')),
             (j =
-              '<section class="panel preview-panel" aria-label="Device screen"><div class="panel-head"><span class="panel-title">Device screen</span><span class="panel-meta">240 × 135</span></div><div class="device-frame"><canvas id="screen-canvas" width="240" height="135" aria-label="The clock’s current 240 by 135 screen"></canvas></div><div class="preview-meta"><span class="live stale" id="preview-state"><span class="dot"></span>Connecting…</span><button class="btn ghost sm" type="button" data-action="preview-refresh" title="Capture one frame; the clock does not stream video">Refresh</button></div></section><div class="preview-aside-note"><b>Next alarm</b><br>' +
+              l10n.markup('<section class="panel preview-panel" aria-label="Device screen"><div class="panel-head"><span class="panel-title">Device screen</span><span class="panel-meta">240 × 135</span></div><div class="device-frame"><canvas id="screen-canvas" width="240" height="135" aria-label="The clock’s current 240 by 135 screen"></canvas></div><div class="preview-meta"><span class="live stale" id="preview-state"><span class="dot"></span>Connecting…</span><button class="btn ghost sm" type="button" data-action="preview-refresh" title="Capture one frame; the clock does not stream video">Refresh</button></div></section><div class="preview-aside-note"><b>Next alarm</b><br>') +
               (D
                 ? k(x(D.hour) + ":" + x(D.minute)) +
                   " · " +
-                  k(D.label || "Alarm") +
+                  k(D.label || l10n.text("Alarm")) +
                   ' · <span data-live="next-alarm-in">' +
                   k(_(D.in_s)) +
                   "</span>"
-                : "No alarms scheduled.") +
+                : l10n.text("No alarms scheduled.")) +
               ' <a href="#/alarms" style="color:var(--accent);white-space:nowrap">Manage →</a></div><div class="preview-aside-note content-snapshot" id="ov-content-snapshot">' +
               Pe() +
               "</div>"),
             H +
               (w.setup && w.setup.needed
-                ? '<div class="alert" style="margin-bottom:16px"><span class="alert-body"><span class="alert-code">Setup incomplete</span>Finish the four-step setup to connect the clock to your Wi-Fi and set its timezone. <a href="#/setup" style="color:var(--accent)">Open setup →</a></span></div>'
+                ? l10n.markup('<div class="alert" style="margin-bottom:16px"><span class="alert-body"><span class="alert-code">Setup incomplete</span>Finish the four-step setup to connect the clock to your Wi-Fi and set its timezone. <a href="#/setup" style="color:var(--accent)">Open setup →</a></span></div>')
                 : "") +
               '<div class="page-split overview-layout"><aside class="split-aside">' +
               j +
@@ -1188,15 +1205,15 @@
                   '<span class="save-state' +
                   (a ? " dirty" : "") +
                   '">' +
-                  (a ? "Unsaved changes" : "Changes apply on save") +
-                  '</span><button class="btn ghost" type="button" data-action="clock-reset">Reset</button><button class="btn primary" type="button" data-action="clock-save">' +
+                  (a ? l10n.text("Unsaved changes") : l10n.text("Changes apply on save")) +
+                  l10n.markup('</span><button class="btn ghost" type="button" data-action="clock-reset">Reset</button><button class="btn primary" type="button" data-action="clock-save">') +
                   (w.clock.saving
-                    ? '<span class="spinner"></span>Saving…'
-                    : "Save to clock") +
+                    ? l10n.markup('<span class="spinner"></span>Saving…')
+                    : l10n.text("Save to clock")) +
                   "</button>",
-                n = le("Display / Typography", "Clock face", "", s),
+                n = le(l10n.text("Display / Typography"), l10n.text("Clock face"), "", s),
                 i =
-                  '<section class="panel"><div class="panel-head"><span class="panel-title">Display</span><span class="panel-meta">Live config</span></div><div class="panel-body"><div class="switch-row"><div class="row-copy"><div class="row-title">Clock format</div><div class="row-sub">12-hour or 24-hour display</div></div><div class="segmented" role="group" aria-label="Clock format"><button type="button" class="seg ' +
+                  l10n.markup('<section class="panel"><div class="panel-head"><span class="panel-title">Display</span><span class="panel-meta">Live config</span></div><div class="panel-body"><div class="switch-row"><div class="row-copy"><div class="row-title">Clock format</div><div class="row-sub">12-hour or 24-hour display</div></div><div class="segmented" role="group" aria-label="Clock format"><button type="button" class="seg ') +
                   (24 === e.clock_format ? "on" : "") +
                   '" data-action="clock-format" data-value="24" aria-pressed="' +
                   (24 === e.clock_format) +
@@ -1204,21 +1221,21 @@
                   (12 === e.clock_format ? "on" : "") +
                   '" data-action="clock-format" data-value="12" aria-pressed="' +
                   (12 === e.clock_format) +
-                  '">12 h</button></div></div><div class="switch-row"><div class="row-copy"><div class="row-title">Show seconds</div><div class="row-sub">Adds seconds to the main clock</div></div><label class="switch"><input type="checkbox" data-clock-toggle="show_seconds" ' +
+                  l10n.markup('">12 h</button></div></div><div class="switch-row"><div class="row-copy"><div class="row-title">Show seconds</div><div class="row-sub">Adds seconds to the main clock</div></div><label class="switch"><input type="checkbox" data-clock-toggle="show_seconds" ') +
                   (e.show_seconds ? "checked" : "") +
-                  ' aria-label="Show seconds"><span class="track"></span></label></div><div class="switch-row"><div class="row-copy"><div class="row-title">Show date</div><div class="row-sub">Date line under the digits</div></div><label class="switch"><input type="checkbox" data-clock-toggle="show_date" ' +
+                  l10n.markup(' aria-label="Show seconds"><span class="track"></span></label></div><div class="switch-row"><div class="row-copy"><div class="row-title">Show date</div><div class="row-sub">Date line under the digits</div></div><label class="switch"><input type="checkbox" data-clock-toggle="show_date" ') +
                   (e.show_date ? "checked" : "") +
-                  ' aria-label="Show date"><span class="track"></span></label></div><div class="switch-row"><div class="row-copy"><div class="row-title">Hourly signal</div><div class="row-sub">BBC six pips at the top of the hour</div><button class="btn sm ghost" type="button" data-action="chime-test" style="margin-top:8px">Test signal</button></div><label class="switch"><input type="checkbox" data-clock-toggle="chime_enabled" ' +
+                  l10n.markup(' aria-label="Show date"><span class="track"></span></label></div><div class="switch-row"><div class="row-copy"><div class="row-title">Hourly signal</div><div class="row-sub">BBC six pips at the top of the hour</div><button class="btn sm ghost" type="button" data-action="chime-test" style="margin-top:8px">Test signal</button></div><label class="switch"><input type="checkbox" data-clock-toggle="chime_enabled" ') +
                   (e.chime_enabled ? "checked" : "") +
-                  ' aria-label="Hourly signal"><span class="track"></span></label></div><div class="control-block"><div class="control-head"><span class="control-title">Brightness</span><span class="control-value" id="clock-brightness-val">' +
+                  l10n.markup(' aria-label="Hourly signal"><span class="track"></span></label></div><div class="control-block"><div class="control-head"><span class="control-title">Brightness</span><span class="control-value" id="clock-brightness-val">') +
                   e.brightness +
                   '<small>%</small></span></div><input class="range" type="range" min="0" max="100" step="1" value="' +
                   e.brightness +
-                  '" data-clock-range="brightness" aria-label="Display brightness"><p class="hint">Saved automatically after you stop moving the slider.</p></div></div></section>',
+                  l10n.markup('" data-clock-range="brightness" aria-label="Display brightness"><p class="hint">Saved automatically after you stop moving the slider.</p></div></div></section>'),
                 r =
-                  '<section class="panel"><div class="panel-head"><span class="panel-title">Display theme</span><span class="panel-meta" id="clock-theme-name">' +
+                  l10n.markup('<section class="panel"><div class="panel-head"><span class="panel-title">Display theme</span><span class="panel-meta" id="clock-theme-name">') +
                   k(t.label) +
-                  '</span></div><div class="panel-body"><div class="theme-grid" role="group" aria-label="Display theme">' +
+                  l10n.markup('</span></div><div class="panel-body"><div class="theme-grid" role="group" aria-label="Display theme">') +
                   Object.entries(c)
                     .map(function ([id, theme]) {
                       const selected = e.theme === id;
@@ -1231,9 +1248,9 @@
                         ';--face-digits:' + theme.digits +
                         ';--face-muted:' + theme.muted +
                         ';--face-rule:' + theme.rule +
-                        '"><span class="theme-face-brand">Кукушка 2.0</span>' +
+                        '"><span class="theme-face-brand">' + l10n.text("Kukushka 2.0") + '</span>' +
                         '<span class="theme-face-time">23:57</span>' +
-                        '<span class="theme-face-date">MON, 14 DEC</span></span>' +
+                        l10n.markup('<span class="theme-face-date">MON, 14 DEC</span></span>') +
                         '<span class="theme-name">' + k(theme.label) + '</span></button>'
                       );
                     })
@@ -1243,9 +1260,9 @@
                 n +
                 '<div class="page-split clock-layout"><div class="stack">' +
                 i +
-                '<section class="panel"><div class="panel-head"><span class="panel-title">Typography</span></div><div class="panel-body"><div class="font-grid" role="group" aria-label="Clock font">' +
+                l10n.markup('<section class="panel"><div class="panel-head"><span class="panel-title">Typography</span></div><div class="panel-body"><div class="font-grid" role="group" aria-label="Clock font">') +
                 renderFontOptions(e.clock_font) +
-                '</div></div></section></div><aside class="split-aside"><section class="panel preview-panel" aria-label="Device screen"><div class="panel-head"><span class="panel-title">Device screen</span><span class="panel-meta">240 × 135</span></div><div class="device-frame"><canvas id="screen-canvas" width="240" height="135" aria-label="The clock’s current 240 by 135 screen"></canvas></div><div class="preview-meta"><span class="live stale" id="preview-state"><span class="dot"></span>Connecting…</span><button class="btn ghost sm" type="button" data-action="preview-refresh" title="Capture one frame; the clock does not stream video">Refresh</button></div></section>' +
+                l10n.markup('</div></div></section></div><aside class="split-aside"><section class="panel preview-panel" aria-label="Device screen"><div class="panel-head"><span class="panel-title">Device screen</span><span class="panel-meta">240 × 135</span></div><div class="device-frame"><canvas id="screen-canvas" width="240" height="135" aria-label="The clock’s current 240 by 135 screen"></canvas></div><div class="preview-meta"><span class="live stale" id="preview-state"><span class="dot"></span>Connecting…</span><button class="btn ghost sm" type="button" data-action="preview-refresh" title="Capture one frame; the clock does not stream video">Refresh</button></div></section>') +
                 r +
                 "</aside></div>"
               );
@@ -1258,40 +1275,40 @@
                   a = !!t.busy,
                   feedsPage = w.route === "feeds",
                   s = le(
-                    feedsPage ? "Feeds / RSS & Atom" : "Content / Weather & currencies",
-                    feedsPage ? "Feeds" : "Content",
+                    feedsPage ? l10n.text("Feeds / RSS & Atom") : l10n.text("Content / Weather & currencies"),
+                    feedsPage ? l10n.text("Feeds") : l10n.text("Content"),
                     feedsPage
-                      ? "Manage the news sources for your clock."
-                      : "Weather and currency data for their clock screens.",
+                      ? l10n.text("Manage the news sources for your clock.")
+                      : l10n.text("Weather and currency data for their clock screens."),
                     '<span class="save-state content-save-state' +
                       (w.content.dirty ? " dirty" : "") +
                       '">' +
                       (w.content.dirty
-                        ? "Unsaved changes"
-                        : "Changes apply on save") +
+                        ? l10n.text("Unsaved changes")
+                        : l10n.text("Changes apply on save")) +
                       '</span><button class="btn primary" type="button" data-action="content-save">' +
                       (w.content.saving
-                        ? '<span class="spinner"></span>Saving…'
-                        : feedsPage ? "Save feed settings" : "Save content settings") +
+                        ? l10n.markup('<span class="spinner"></span>Saving…')
+                        : feedsPage ? l10n.text("Save feed settings") : l10n.text("Save content settings")) +
                       "</button>",
                   ),
                   newsPanels = feedsPage ? renderFeeds(e, t.news, a) : "",
                   c =
-                    '<section class="panel content-panel"><div class="panel-head"><span class="panel-title">Weather</span><div class="panel-actions"><span class="panel-meta">' +
-                    k(e.weather.city || "No city") +
+                    l10n.markup('<section class="panel content-panel"><div class="panel-head"><span class="panel-title">Weather</span><div class="panel-actions"><span class="panel-meta">') +
+                    k(e.weather.city || l10n.text("No city")) +
                     '</span><button class="btn sm ghost" type="button" data-action="content-refresh" data-what="weather" data-content-refresh="weather"' +
                     (a ? " disabled" : "") +
-                    '>Refresh now</button></div></div><div class="panel-body"><div class="field"><label for="content-weather-city">City</label><input class="input" id="content-weather-city" data-content-field="weather.city" value="' +
+                    l10n.markup('>Refresh now</button></div></div><div class="panel-body"><div class="field"><label for="content-weather-city">City</label><input class="input" id="content-weather-city" data-content-field="weather.city" value="') +
                     k(e.weather.city) +
-                    '" placeholder="Tbilisi" autocomplete="off"></div><div class="field-row"><div class="field"><label for="content-weather-lat">Latitude</label><input class="input" id="content-weather-lat" type="number" step="any" min="-90" max="90" data-content-field="weather.lat" value="' +
+                    l10n.markup('" placeholder="Tbilisi" autocomplete="off"></div><div class="field-row"><div class="field"><label for="content-weather-lat">Latitude</label><input class="input" id="content-weather-lat" type="number" step="any" min="-90" max="90" data-content-field="weather.lat" value="') +
                     k(e.weather.lat) +
-                    '"></div><div class="field"><label for="content-weather-lon">Longitude</label><input class="input" id="content-weather-lon" type="number" step="any" min="-180" max="180" data-content-field="weather.lon" value="' +
+                    l10n.markup('"></div><div class="field"><label for="content-weather-lon">Longitude</label><input class="input" id="content-weather-lon" type="number" step="any" min="-180" max="180" data-content-field="weather.lon" value="') +
                     k(e.weather.lon) +
-                    '"></div></div><div class="field-row"><div class="field"><label for="content-weather-units">Units</label><select class="input" id="content-weather-units" data-content-field="weather.units"><option value="metric"' +
+                    l10n.markup('"></div></div><div class="field-row"><div class="field"><label for="content-weather-units">Units</label><select class="input" id="content-weather-units" data-content-field="weather.units"><option value="metric"') +
                     ("metric" === e.weather.units ? " selected" : "") +
-                    '>Metric · °C</option><option value="imperial"' +
+                    l10n.markup('>Metric · °C</option><option value="imperial"') +
                     ("imperial" === e.weather.units ? " selected" : "") +
-                    '>Imperial · °F</option></select></div><div class="field"><label for="content-weather-interval">Refresh interval</label><div class="input-suffix"><input class="input" id="content-weather-interval" type="number" min="5" max="1440" data-content-field="weather.interval_min" value="' +
+                    l10n.markup('>Imperial · °F</option></select></div><div class="field"><label for="content-weather-interval">Refresh interval</label><div class="input-suffix"><input class="input" id="content-weather-interval" type="number" min="5" max="1440" data-content-field="weather.interval_min" value="') +
                     k(e.weather.interval_min) +
                     '"><span>min</span></div></div></div><div id="content-weather-live">' +
                     Re(t.weather) +
@@ -1315,16 +1332,16 @@
                     : '<span class="hint">No pairs yet.</span>',
                   d =
                     e.fx.pairs.length < 6
-                      ? '<form class="inline-add compact" id="content-add-pair-form"><input class="input" id="new-fx-pair" maxlength="3" placeholder="GBP" aria-label="Add currency pair" autocomplete="off"><button class="btn sm" type="submit">Add pair</button></form>'
+                      ? l10n.markup('<form class="inline-add compact" id="content-add-pair-form"><input class="input" id="new-fx-pair" maxlength="3" placeholder="GBP" aria-label="Add currency pair" autocomplete="off"><button class="btn sm" type="submit">Add pair</button></form>')
                       : '<p class="hint">Six pairs is the maximum.</p>',
                   u =
-                    '<section class="panel content-panel"><div class="panel-head"><span class="panel-title">Currencies</span><div class="panel-actions"><span class="panel-meta">FX</span><button class="btn sm ghost" type="button" data-action="content-refresh" data-what="fx" data-content-refresh="fx"' +
+                    l10n.markup('<section class="panel content-panel"><div class="panel-head"><span class="panel-title">Currencies</span><div class="panel-actions"><span class="panel-meta">FX</span><button class="btn sm ghost" type="button" data-action="content-refresh" data-what="fx" data-content-refresh="fx"') +
                     (a ? " disabled" : "") +
-                    '>Refresh now</button></div></div><div class="panel-body"><div class="field-row"><div class="field"><label for="content-fx-base">Base currency</label><input class="input" id="content-fx-base" maxlength="3" data-content-field="fx.base" data-uppercase="1" value="' +
+                    l10n.markup('>Refresh now</button></div></div><div class="panel-body"><div class="field-row"><div class="field"><label for="content-fx-base">Base currency</label><input class="input" id="content-fx-base" maxlength="3" data-content-field="fx.base" data-uppercase="1" value="') +
                     k(e.fx.base) +
-                    '" placeholder="USD" autocomplete="off"></div><div class="field"><label for="content-fx-interval">Refresh interval</label><div class="input-suffix"><input class="input" id="content-fx-interval" type="number" min="5" max="1440" data-content-field="fx.interval_min" value="' +
+                    l10n.markup('" placeholder="USD" autocomplete="off"></div><div class="field"><label for="content-fx-interval">Refresh interval</label><div class="input-suffix"><input class="input" id="content-fx-interval" type="number" min="5" max="1440" data-content-field="fx.interval_min" value="') +
                     k(e.fx.interval_min) +
-                    '"><span>min</span></div></div></div><div class="content-subhead"><span>Pairs</span><span>' +
+                    l10n.markup('"><span>min</span></div></div></div><div class="content-subhead"><span>Pairs</span><span>') +
                     e.fx.pairs.length +
                     ' / 6</span></div><div class="pair-list">' +
                     l +
@@ -1388,23 +1405,23 @@
                     }),
                     a = t.length < 16,
                     s = le(
-                      "Schedule / Alarms",
-                      "Alarms",
+                      l10n.text("Schedule / Alarms"),
+                      l10n.text("Alarms"),
                       "Wake up without the internet. Up to 16 alarms live in the clock’s own memory.",
                       '<button class="btn primary" type="button" data-action="alarm-add"' +
                         (a ? "" : " disabled") +
                         ' title="' +
-                        (a ? "Add an alarm" : "Limit of 16 alarms reached") +
-                        '">Add alarm</button>',
+                        (a ? l10n.text("Add an alarm") : "Limit of 16 alarms reached") +
+                        l10n.markup('">Add alarm</button>'),
                     ),
                     n = w.alarmsError
-                      ? '<div class="alert" style="margin-bottom:14px"><span class="alert-body"><span class="alert-code">Alarms unavailable</span>' +
+                      ? l10n.markup('<div class="alert" style="margin-bottom:14px"><span class="alert-body"><span class="alert-code">Alarms unavailable</span>') +
                         k(w.alarmsError) +
-                        ' <button class="btn sm" type="button" data-action="alarms-retry" style="margin-left:8px">Retry</button></span></div>'
+                        l10n.markup(' <button class="btn sm" type="button" data-action="alarms-retry" style="margin-left:8px">Retry</button></span></div>')
                       : "";
                   e =
                     w.alarmsLoading && !t.length
-                      ? '<div class="loading" style="min-height:220px"><span class="spinner"></span>Loading alarms…</div>'
+                      ? l10n.markup('<div class="loading" style="min-height:220px"><span class="spinner"></span>Loading alarms…</div>')
                       : t.length
                         ? '<div class="alarm-list">' +
                           t.map(me).join("") +
@@ -1413,25 +1430,25 @@
                           " of 16 alarms</span><span>Labels up to 24 characters · snooze 1–30 min</span></div>"
                         : '<div class="empty-state">' +
                           d +
-                          '<h3>No alarms yet</h3><p>The clock can wake you without a phone or a cloud account. Add the first alarm and it will ring on the device itself.</p><button class="btn primary" type="button" data-action="alarm-add">Add alarm</button></div>';
+                          l10n.markup('<h3>No alarms yet</h3><p>The clock can wake you without a phone or a cloud account. Add the first alarm and it will ring on the device itself.</p><button class="btn primary" type="button" data-action="alarm-add">Add alarm</button></div>');
                   var i = M().alarms.next,
                     r = M().time.tz || (w.config && w.config.tz) || "—",
                     o =
-                      '<aside class="split-aside alarms-aside"><section class="panel"><div class="panel-head"><span class="panel-title">Next ring</span><span class="panel-meta">Device schedule</span></div><div class="panel-body">' +
+                      l10n.markup('<aside class="split-aside alarms-aside"><section class="panel"><div class="panel-head"><span class="panel-title">Next ring</span><span class="panel-meta">Device schedule</span></div><div class="panel-body">') +
                       (i
                         ? '<div class="stat-v big" style="color:var(--accent)">' +
                           x(i.hour) +
                           ":" +
                           x(i.minute) +
                           '</div><div class="stat-sub">' +
-                          k(i.label || "Alarm") +
+                          k(i.label || l10n.text("Alarm")) +
                           " · " +
                           k(_(i.in_s)) +
                           "</div>"
-                        : '<div class="stat-v small">No enabled alarms</div><div class="stat-sub">Add one and the clock will wake on its own.</div>') +
+                        : l10n.markup('<div class="stat-v small">No enabled alarms</div><div class="stat-sub">Add one and the clock will wake on its own.</div>')) +
                       '<div class="stat-line" style="margin-top:14px"><span class="lbl">TZ</span><span class="val">' +
                       k(r) +
-                      '</span></div></div></section><div class="preview-aside-note"><b>Test ring</b> plays the alarm on the device immediately. Use it to check volume and melody with the clock in front of you.</div><div class="preview-aside-note"><b>Alarm rules.</b> Up to 16 alarms, labels up to 24 characters, snooze 1–30 minutes. Schedules use the clock’s timezone.</div></aside>';
+                      l10n.markup('</span></div></div></section><div class="preview-aside-note"><b>Test ring</b> plays the alarm on the device immediately. Use it to check volume and melody with the clock in front of you.</div><div class="preview-aside-note"><b>Alarm rules.</b> Up to 16 alarms, labels up to 24 characters, snooze 1–30 minutes. Schedules use the clock’s timezone.</div></aside>');
                   return (
                     s +
                     n +
@@ -1458,15 +1475,15 @@
                           return e.ssid === w.scanSelected;
                         }) || null,
                       r = le(
-                        "Connectivity / Network",
-                        "Network",
+                        l10n.text("Connectivity / Network"),
+                        l10n.text("Network"),
                         "The clock can join your home Wi-Fi and stay reachable at kukushka.local. It also keeps its own access point.",
-                        '<button class="btn ghost" type="button" data-action="network-refresh">Refresh</button><button class="btn primary" type="button" data-action="wifi-scan"' +
+                        l10n.markup('<button class="btn ghost" type="button" data-action="network-refresh">Refresh</button><button class="btn primary" type="button" data-action="wifi-scan"') +
                           (w.scanBusy ? " disabled" : "") +
                           ">" +
                           (w.scanBusy
-                            ? '<span class="spinner"></span>Scanning…'
-                            : "Scan networks") +
+                            ? l10n.markup('<span class="spinner"></span>Scanning…')
+                            : l10n.text("Scan networks")) +
                           "</button>",
                       ),
                       o = w.netError
@@ -1477,15 +1494,15 @@
                           '</span><button class="btn sm ghost" type="button" data-action="net-error-dismiss">Dismiss</button></div>'
                         : "",
                       c =
-                        '<section class="panel"><div class="panel-head"><span class="panel-title">Current connection</span><span class="wifi-state ' +
+                        l10n.markup('<section class="panel"><div class="panel-head"><span class="panel-title">Current connection</span><span class="wifi-state ') +
                         L(t.state) +
                         '" data-live="wifi-state">' +
                         C(t.state) +
                         '</span></div><div class="panel-body"><div class="stat-line"><span class="lbl">SSID</span><span class="val" data-live="wifi-ssid">' +
-                        k(t.ssid || "Not connected") +
+                        k(t.ssid || l10n.text("Not connected")) +
                         '</span></div><div class="stat-line"><span class="lbl">IP</span><span class="val" data-live="wifi-ip">' +
                         k(t.ip || "—") +
-                        '</span></div><div class="stat-line"><span class="lbl">Signal</span><span class="val"><span data-live="wifi-bars">' +
+                        l10n.markup('</span></div><div class="stat-line"><span class="lbl">Signal</span><span class="val"><span data-live="wifi-bars">') +
                         A(t.rssi) +
                         '</span> <span data-live="wifi-rssi">' +
                         k(N(t.rssi)) +
@@ -1495,17 +1512,17 @@
                         k(e.time.tz || a.tz || "—") +
                         "</span></div>" +
                         ("connected" === t.state
-                          ? '<div style="margin-top:16px"><button class="btn sm danger" type="button" data-action="wifi-disconnect">Disconnect from Wi-Fi</button></div>'
+                          ? l10n.markup('<div style="margin-top:16px"><button class="btn sm danger" type="button" data-action="wifi-disconnect">Disconnect from Wi-Fi</button></div>')
                           : "") +
                         "</div></section>",
                       d =
-                        '<section class="ap-card"><div class="ap-head"><span class="panel-title">Access point</span><span class="ap-badge"><span class="dot"></span>AP MODE</span></div><dl class="ap-facts"><div class="ap-fact"><dt>SSID</dt><dd class="mono" data-live="ap-ssid">' +
+                        l10n.markup('<section class="ap-card"><div class="ap-head"><span class="panel-title">Access point</span><span class="ap-badge"><span class="dot"></span>AP MODE</span></div><dl class="ap-facts"><div class="ap-fact"><dt>SSID</dt><dd class="mono" data-live="ap-ssid">') +
                         k(s.ssid) +
-                        '</dd></div><div class="ap-fact"><dt>Password</dt><dd class="mono" data-live="ap-password">' +
+                        l10n.markup('</dd></div><div class="ap-fact"><dt>Password</dt><dd class="mono" data-live="ap-password">') +
                         k(s.password) +
-                        '</dd></div><div class="ap-fact" style="grid-column:1/-1"><dt>Address</dt><dd class="mono" data-live="ap-ip">' +
+                        l10n.markup('</dd></div><div class="ap-fact" style="grid-column:1/-1"><dt>Address</dt><dd class="mono" data-live="ap-ip">') +
                         k(s.ip) +
-                        '</dd></div></dl><p class="ap-note">The AP stays available in setup mode. Use it when the home network is not reachable.</p></section>',
+                        l10n.markup('</dd></div></dl><p class="ap-note">The AP stays available in setup mode. Use it when the home network is not reachable.</p></section>'),
                       u = n.length
                         ? n
                             .map(function (e) {
@@ -1515,10 +1532,10 @@
                                 (t ? " selected" : "") +
                                 '"><div class="net-name">' +
                                 (e.auth
-                                  ? '<span class="lock" title="Password protected">' +
+                                  ? l10n.markup('<span class="lock" title="Password protected">') +
                                     l +
                                     "</span>"
-                                  : '<span class="lock" title="Open network">' +
+                                  : l10n.markup('<span class="lock" title="Open network">') +
                                     h +
                                     "</span>") +
                                 "<span>" +
@@ -1533,47 +1550,47 @@
                                 '<button class="btn sm" type="button" data-action="wifi-select" data-ssid="' +
                                 k(e.ssid) +
                                 '">' +
-                                (t ? "Selected" : "Connect") +
+                                (t ? l10n.text("Selected") : l10n.text("Connect")) +
                                 "</button></div></div>"
                               );
                             })
                             .join("")
-                        : '<div class="wifi-empty">No networks in the last scan.<br>Run a scan to look for 2.4 GHz networks nearby.</div>',
+                        : l10n.markup('<div class="wifi-empty">No networks in the last scan.<br>Run a scan to look for 2.4 GHz networks nearby.</div>'),
                       p = i
                         ? '<div class="connect-panel"><div class="connect-head"><b>' +
                           k(i.ssid) +
-                          '</b><button class="btn sm ghost" type="button" data-action="wifi-cancel">Cancel</button></div><form class="connect-form" id="wifi-connect-form"><div class="input-group"><input class="input" id="wifi-password" type="' +
+                          l10n.markup('</b><button class="btn sm ghost" type="button" data-action="wifi-cancel">Cancel</button></div><form class="connect-form" id="wifi-connect-form"><div class="input-group"><input class="input" id="wifi-password" type="') +
                           (w.netPwVisible ? "text" : "password") +
                           '" value="' +
                           k(w.netPw) +
                           '" autocomplete="current-password" spellcheck="false" placeholder="' +
                           (i.auth
-                            ? "Wi-Fi password"
-                            : "Open network — no password") +
+                            ? l10n.text("Wi-Fi password")
+                            : l10n.text("Open network — no password")) +
                           '" aria-label="Wi-Fi password for ' +
                           k(i.ssid) +
                           '"><button class="affix-btn" type="button" data-action="wifi-pw-toggle">' +
-                          (w.netPwVisible ? "Hide" : "Show") +
-                          '</button></div><button class="btn primary" type="submit">Connect</button></form><p class="hint" style="margin-top:9px">' +
+                          (w.netPwVisible ? l10n.text("Hide") : l10n.text("Show")) +
+                          l10n.markup('</button></div><button class="btn primary" type="submit">Connect</button></form><p class="hint" style="margin-top:9px">') +
                           (i.auth
                             ? "The clock joins the network and keeps the access point available until it succeeds."
-                            : "This network is open; no password is required.") +
+                            : l10n.text("This network is open; no password is required.")) +
                           "</p></div>"
                         : "",
                       v =
-                        '<section class="panel"><div class="panel-head"><span class="panel-title">Nearby networks</span><span class="panel-meta">' +
+                        l10n.markup('<section class="panel"><div class="panel-head"><span class="panel-title">Nearby networks</span><span class="panel-meta">') +
                         (n.length
                           ? n.length + " found · strongest first"
-                          : "No scan yet") +
+                          : l10n.text("No scan yet")) +
                         '</span></div><div class="net-list">' +
                         u +
                         "</div>" +
                         p +
                         "</section>",
                       m =
-                        '<div class="grid-2"><section class="panel"><div class="panel-head"><span class="panel-title">Local addresses</span><span class="panel-meta">No cloud</span></div><div class="panel-body"><div class="hint-line">Home network <span class="code-inline">http://kukushka.local</span></div><div class="hint-line" style="margin-top:8px">Access point <span class="code-inline">http://' +
+                        l10n.markup('<div class="grid-2"><section class="panel"><div class="panel-head"><span class="panel-title">Local addresses</span><span class="panel-meta">No cloud</span></div><div class="panel-body"><div class="hint-line">Home network <span class="code-inline">http://kukushka.local</span></div><div class="hint-line" style="margin-top:8px">Access point <span class="code-inline">http://') +
                         k(s.ip) +
-                        '</span></div><p class="hint" style="margin-top:10px">The mDNS name works when this phone or computer is on the same home network as the clock. The AP address works whenever you are connected to the clock’s own Wi-Fi.</p></div></section><section class="panel"><div class="panel-head"><span class="panel-title">Last network error</span><span class="panel-meta">This session</span></div><div class="panel-body">' +
+                        l10n.markup('</span></div><p class="hint" style="margin-top:10px">The mDNS name works when this phone or computer is on the same home network as the clock. The AP address works whenever you are connected to the clock’s own Wi-Fi.</p></div></section><section class="panel"><div class="panel-head"><span class="panel-title">Last network error</span><span class="panel-meta">This session</span></div><div class="panel-body">') +
                         (w.netError
                           ? '<div class="alert"><span class="alert-body"><span class="alert-code">' +
                             k(w.netError.code || "error") +
@@ -1615,7 +1632,7 @@
                             s &&
                               ((s.disabled = !0),
                               (s.innerHTML =
-                                '<span class="spinner"></span>Connecting…'));
+                                l10n.markup('<span class="spinner"></span>Connecting…')));
                             try {
                               await I("/wifi/connect", {
                                 method: "POST",
@@ -1626,13 +1643,13 @@
                               w.netPw = "";
                               w.netPwVisible = false;
                               w.scanSelected = null;
-                              U("Connected to " + e, "success", 4e3);
+                              U(l10n.text("Connected to ") + e, "success", 4e3);
                               try { await K(true); } catch (err) {}
                               if (w.route === "network") ce();
                             } catch (e) {
                               ((w.netError = {
                                 code: e.code || "wifi_connect_failed",
-                                message: e.message || "Could not connect.",
+                                message: e.message || l10n.text("Could not connect."),
                               }),
                                 "network" === w.route &&
                                   (ce(),
@@ -1652,40 +1669,40 @@
                         s = w.config || {},
                         n = w.version || {},
                         i = le(
-                          "Device / System",
-                          "System",
-                          "Build information and the two switches that always matter: reboot and erase.",
-                          '<button class="btn ghost" type="button" data-action="system-refresh">Refresh</button>',
+                          l10n.text("Device / System"),
+                          l10n.text("System"),
+                          l10n.text("Build information and the two switches that always matter: reboot and erase."),
+                          l10n.markup('<button class="btn ghost" type="button" data-action="system-refresh">Refresh</button>'),
                         ),
                         r =
-                          '<div class="sys-grid"><div class="sys-card"><div class="k">Firmware</div><div class="v">' +
+                          l10n.markup('<div class="sys-grid"><div class="sys-card"><div class="k">Firmware</div><div class="v">') +
                           k(n.fw || t.fw || "—") +
-                          '</div><div class="s">Kukushka generation ' +
+                          l10n.markup('</div><div class="s">Kukushka generation ') +
                           k(n.generation || t.generation || "—") +
-                          '</div></div><div class="sys-card"><div class="k">Build date</div><div class="v">' +
+                          l10n.markup('</div></div><div class="sys-card"><div class="k">Build date</div><div class="v">') +
                           k(n.build || t.build || "—") +
-                          '</div><div class="s">From the device build</div></div><div class="sys-card"><div class="k">ESP-IDF</div><div class="v">' +
+                          l10n.markup('</div><div class="s">From the device build</div></div><div class="sys-card"><div class="k">ESP-IDF</div><div class="v">') +
                           k(n.idf || "—") +
-                          '</div><div class="s">Framework version</div></div><div class="sys-card"><div class="k">Uptime</div><div class="v" data-live="uptime">' +
+                          l10n.markup('</div><div class="s">Framework version</div></div><div class="sys-card"><div class="k">Uptime</div><div class="v" data-live="uptime">') +
                           k(S(t.uptime_s)) +
-                          '</div><div class="s">Since last reboot</div></div><div class="sys-card"><div class="k">Internal RAM</div><div class="v" data-live="heap">' +
+                          l10n.markup('</div><div class="s">Since last reboot</div></div><div class="sys-card"><div class="k">Internal RAM</div><div class="v" data-live="heap">') +
                           k(z(t.heap_internal == null ? t.heap_free : t.heap_internal)) +
-                          '</div><div class="s">Free heap inside the chip</div></div><div class="sys-card"><div class="k">PSRAM free</div><div class="v" data-live="psram">' +
+                          l10n.markup('</div><div class="s">Free heap inside the chip</div></div><div class="sys-card"><div class="k">PSRAM free</div><div class="v" data-live="psram">') +
                           k(z(t.psram_free)) +
-                          '</div><div class="s">External memory</div></div><div class="sys-card"><div class="k">CPU temperature</div><div class="v" data-live="temp">' + (null == t.temp_c ? "—" : Number(t.temp_c).toFixed(1) + " °C") + '</div><div class="s">Die sensor</div></div><div class="sys-card"><div class="k">Device name</div><div class="v" style="font-size:20px" data-live="device-name">' +
+                          l10n.markup('</div><div class="s">External memory</div></div><div class="sys-card"><div class="k">CPU temperature</div><div class="v" data-live="temp">') + (null == t.temp_c ? "—" : Number(t.temp_c).toFixed(1) + " °C") + l10n.markup('</div><div class="s">Die sensor</div></div><div class="sys-card"><div class="k">Device name</div><div class="v" style="font-size:20px" data-live="device-name">') +
                           k(t.device_name || s.device_name || "Kukushka") +
-                          '</div><div class="s">Language <span data-live="lang">' +
+                          l10n.markup('</div><div class="s">Language <span data-live="lang">') +
                           k(P(t.lang || s.lang)) +
-                          '</span></div></div><div class="sys-card"><div class="k">Timezone</div><div class="v" style="font-size:18px" data-live="timezone">' +
+                          l10n.markup('</span></div></div><div class="sys-card"><div class="k">Timezone</div><div class="v" style="font-size:18px" data-live="timezone">') +
                           k(a.tz || s.tz || "—") +
-                          '</div><div class="s">Device local time</div></div><div class="sys-card"><div class="k">Web API</div><div class="v">v1</div><div class="s">Local HTTP · no cloud</div></div></div>',
+                          l10n.markup('</div><div class="s">Device local time</div></div><div class="sys-card"><div class="k">Web API</div><div class="v">v1</div><div class="s">Local HTTP · no cloud</div></div></div>'),
                         o =
-                          '<section class="panel" style="margin-top:16px"><div class="panel-head"><span class="panel-title">Maintenance</span><span class="panel-meta">These commands act immediately</span></div><div class="panel-body"><div class="action-row"><div class="action-copy"><b>Reboot</b><span>Restart the firmware. Settings and alarms are kept.</span></div><button class="btn" type="button" data-action="reboot">Reboot</button></div><div class="action-row"><div class="action-copy"><b>Factory reset</b><span>Erase settings and alarms, then return to AP setup mode.</span></div><button class="btn danger" type="button" data-action="factory-reset">Factory reset</button></div></div></section><div class="info-note" style="margin-top:16px">' +
+                          l10n.markup('<section class="panel" style="margin-top:16px"><div class="panel-head"><span class="panel-title">Maintenance</span><span class="panel-meta">These commands act immediately</span></div><div class="panel-body"><div class="action-row"><div class="action-copy"><b>Reboot</b><span>Restart the firmware. Settings and alarms are kept.</span></div><button class="btn" type="button" data-action="reboot">Reboot</button></div><div class="action-row"><div class="action-copy"><b>Factory reset</b><span>Erase settings and alarms, then return to AP setup mode.</span></div><button class="btn danger" type="button" data-action="factory-reset">Factory reset</button></div></div></section><div class="info-note" style="margin-top:16px">') +
                           m +
-                          "<span>This interface is embedded in the firmware and served by the clock itself. It works without an internet connection.</span></div>",
+                          l10n.markup("<span>This interface is embedded in the firmware and served by the clock itself. It works without an internet connection.</span></div>"),
                         u =
-                          '<section class="panel" style="margin-top:16px"><div class="panel-head"><span class="panel-title">Security</span><span class="panel-meta">HTTP Basic auth</span></div><div class="panel-body"><div class="action-row"><div class="action-copy"><b>Admin password</b><span>The local API is locked with the password shown on the clock screen. Replace it with your own 8–16 character password.</span></div><button class="btn" type="button" data-action="change-password">Change password</button></div><div class="action-row"><div class="action-copy"><b>This browser tab</b><span>The password is kept in this tab only and sent with every API request. Signing out locks the interface again.</span></div><button class="btn ghost" type="button" data-action="sign-out">Sign out</button></div></div></section>';
-                      return i + r + o + u;
+                          l10n.markup('<section class="panel" style="margin-top:16px"><div class="panel-head"><span class="panel-title">Security</span><span class="panel-meta">HTTP Basic auth</span></div><div class="panel-body"><div class="action-row"><div class="action-copy"><b>Admin password</b><span>The local API is locked with the password shown on the clock screen. Replace it with your own 8–16 character password.</span></div><button class="btn" type="button" data-action="change-password">Change password</button></div><div class="action-row"><div class="action-copy"><b>This browser tab</b><span>The password is kept in this tab only and sent with every API request. Signing out locks the interface again.</span></div><button class="btn ghost" type="button" data-action="sign-out">Sign out</button></div></div></section>');
+                      return i + languageSettings() + r + o + u;
                     })())
                   : "setup" === w.route &&
                     ((G.innerHTML = (function () {
@@ -1704,41 +1721,41 @@
                             c = s.ssid || e.ssid || null,
                             l = r || !e.ssid ? v : h,
                             d = r
-                              ? "You’re connected"
+                              ? l10n.text("You’re connected")
                               : o
-                                ? "Connecting to Wi-Fi"
-                                : "Setup saved",
+                                ? l10n.text("Connecting to Wi-Fi")
+                                : l10n.text("Setup saved"),
                             u = r
-                              ? "The clock has joined <strong>" +
+                              ? l10n.markup("The clock has joined <strong>") +
                                 k(c) +
-                                "</strong> and is reachable on your home network."
+                                l10n.markup("</strong> and is reachable on your home network.")
                               : o
-                                ? "The clock is joining <strong>" +
+                                ? l10n.markup("The clock is joining <strong>") +
                                   k(c) +
-                                  "</strong>. Keep this page open; it updates automatically."
-                                : "The clock kept its own access point because no Wi-Fi network was selected.",
+                                  l10n.markup("</strong>. Keep this page open; it updates automatically.")
+                                : l10n.text("The clock kept its own access point because no Wi-Fi network was selected."),
                             p = "";
                           p = r
-                            ? '<div class="success-fact"><div class="k">Network</div><div class="v">' +
+                            ? l10n.markup('<div class="success-fact"><div class="k">Network</div><div class="v">') +
                               k(c) +
-                              '</div></div><div class="success-fact"><div class="k">IP address</div><div class="v mono">' +
+                              l10n.markup('</div></div><div class="success-fact"><div class="k">IP address</div><div class="v mono">') +
                               k(i) +
-                              '</div></div><div class="success-fact"><div class="k">Local URL</div><div class="v mono">http://kukushka.local</div></div><div class="success-fact"><div class="k">Timezone</div><div class="v">' +
+                              l10n.markup('</div></div><div class="success-fact"><div class="k">Local URL</div><div class="v mono">http://kukushka.local</div></div><div class="success-fact"><div class="k">Timezone</div><div class="v">') +
                               k(e.tz) +
                               "</div></div>"
                             : o
-                              ? '<div class="success-fact"><div class="k">Network</div><div class="v">' +
+                              ? l10n.markup('<div class="success-fact"><div class="k">Network</div><div class="v">') +
                                 k(c) +
-                                '</div></div><div class="success-fact"><div class="k">IP address</div><div class="v">Waiting for DHCP…</div></div><div class="success-fact"><div class="k">Device name</div><div class="v">' +
+                                l10n.markup('</div></div><div class="success-fact"><div class="k">IP address</div><div class="v">Waiting for DHCP…</div></div><div class="success-fact"><div class="k">Device name</div><div class="v">') +
                                 k(e.name || "Kukushka") +
-                                '</div></div><div class="success-fact"><div class="k">Timezone</div><div class="v">' +
+                                l10n.markup('</div></div><div class="success-fact"><div class="k">Timezone</div><div class="v">') +
                                 k(e.tz) +
                                 "</div></div>"
-                              : '<div class="success-fact"><div class="k">Network</div><div class="v">AP mode</div></div><div class="success-fact"><div class="k">AP address</div><div class="v mono">' +
+                              : l10n.markup('<div class="success-fact"><div class="k">Network</div><div class="v">AP mode</div></div><div class="success-fact"><div class="k">AP address</div><div class="v mono">') +
                                 k(a.ip) +
-                                '</div></div><div class="success-fact"><div class="k">Device name</div><div class="v">' +
+                                l10n.markup('</div></div><div class="success-fact"><div class="k">Device name</div><div class="v">') +
                                 k(e.name || "Kukushka") +
-                                '</div></div><div class="success-fact"><div class="k">Timezone</div><div class="v">' +
+                                l10n.markup('</div></div><div class="success-fact"><div class="k">Timezone</div><div class="v">') +
                                 k(e.tz) +
                                 "</div></div>";
                           var m = "";
@@ -1760,9 +1777,9 @@
                                 k(a.ip) +
                                 "</span>. Add home Wi-Fi later from the Network page.</div>";
                           var f = r ? "http://" + i : "http://" + a.ip,
-                            b = r ? "Open at " + i : "Open at " + a.ip;
+                            b = r ? l10n.text("Open at ") + i : l10n.text("Open at ") + a.ip;
                           return (
-                            '<div class="setup-shell"><div class="setup-head"><div class="eyebrow">First-run setup</div><h1>Setup complete</h1></div><section class="panel"><div class="wizard-body"><div class="setup-success"><div class="success-icon">' +
+                            l10n.markup('<div class="setup-shell"><div class="setup-head"><div class="eyebrow">First-run setup</div><h1>Setup complete</h1></div><section class="panel"><div class="wizard-body"><div class="setup-success"><div class="success-icon">') +
                             l +
                             "</div><h2>" +
                             d +
@@ -1772,11 +1789,11 @@
                             p +
                             "</div>" +
                             m +
-                            '<div class="success-actions"><a class="btn primary" href="#/overview">Open overview</a><a class="btn" href="' +
+                            l10n.markup('<div class="success-actions"><a class="btn primary" href="#/overview">Open overview</a><a class="btn" href="') +
                             k(f) +
                             '">' +
                             k(b) +
-                            '</a><a class="btn ghost" href="#/network">Network settings</a></div></div></div></section></div>'
+                            l10n.markup('</a><a class="btn ghost" href="#/network">Network settings</a></div></div></div></section></div>')
                           );
                         })();
                       var e = w.wiz;
@@ -1790,7 +1807,7 @@
                           w.languages.items.length
                             ? w.languages.items
                             : o,
-                        i = ["Language", "Device", "Wi-Fi", "Time"]
+                        i = [l10n.text("Language"), l10n.text("Device"), "Wi-Fi", l10n.text("Time")]
                           .map(function (t, a) {
                             var s = a + 1;
                             return (
@@ -1811,7 +1828,7 @@
                         1 === e.step
                           ? (function (e, t) {
                               return (
-                                '<h2 class="wizard-step-title">Choose your language</h2><p class="wizard-step-sub">The clock’s screen and boot text use this language. The setup page itself stays in English in this slice.</p><div class="lang-grid" role="group" aria-label="Language">' +
+                                l10n.markup('<h2 class="wizard-step-title">Choose your language</h2><p class="wizard-step-sub">Choose the language for the clock and web interface.</p><div class="lang-grid" role="group" aria-label="Language">') +
                                 t
                                   .map(function (t) {
                                     var a = t.code === e.lang;
@@ -1837,13 +1854,13 @@
                             ? (function (e) {
                                 var t = e.name || "";
                                 return (
-                                  '<h2 class="wizard-step-title">Name your clock</h2><p class="wizard-step-sub">This name appears on the status screen and in the web interface. You can change it later.</p><div class="field"><label for="device-name">Device name</label><input class="input" id="device-name" maxlength="32" autocomplete="off" spellcheck="false" value="' +
+                                  l10n.markup('<h2 class="wizard-step-title">Name your clock</h2><p class="wizard-step-sub">This name appears on the status screen and in the web interface. You can change it later.</p><div class="field"><label for="device-name">Device name</label><input class="input" id="device-name" maxlength="32" autocomplete="off" spellcheck="false" value="') +
                                   k(t) +
                                   '"><div class="char-count" id="name-count">' +
                                   t.length +
                                   '/32</div></div><div class="device-preview-line"><span>On boot:</span><strong id="device-preview">' +
                                   k(t || "Kukushka") +
-                                  '</strong><span>2.0</span></div><p class="hint" style="margin-top:10px">Up to 32 characters. Keep it short so it fits the 240 × 135 status screen.</p>'
+                                  l10n.markup('</strong><span>2.0</span></div><p class="hint" style="margin-top:10px">Up to 32 characters. Keep it short so it fits the 240 × 135 status screen.</p>')
                                 );
                               })(e)
                             : 3 === e.step
@@ -1882,26 +1899,26 @@
                                             );
                                           })
                                           .join("")
-                                      : '<div class="wifi-empty">No networks cached yet.<br>Scan to look for 2.4 GHz Wi-Fi networks.</div>';
+                                      : l10n.markup('<div class="wifi-empty">No networks cached yet.<br>Scan to look for 2.4 GHz Wi-Fi networks.</div>');
                                   return (
-                                    '<h2 class="wizard-step-title">Connect to Wi-Fi</h2><p class="wizard-step-sub">Pick the network the clock should join at home. You can also skip this and keep the clock in AP mode.</p><div class="wifi-step-head"><span class="hint">' +
+                                    l10n.markup('<h2 class="wizard-step-title">Connect to Wi-Fi</h2><p class="wizard-step-sub">Pick the network the clock should join at home. You can also skip this and keep the clock in AP mode.</p><div class="wifi-step-head"><span class="hint">') +
                                     (t.length
                                       ? t.length +
                                         " network" +
                                         (1 === t.length ? "" : "s") +
                                         " found"
-                                      : "Scanning can take up to 6 seconds.") +
+                                      : l10n.text("Scanning can take up to 6 seconds.")) +
                                     '</span><button class="btn sm" type="button" data-action="setup-scan"' +
                                     (e.scanning ? " disabled" : "") +
                                     ">" +
                                     (e.scanning
-                                      ? '<span class="spinner"></span>Scanning…'
-                                      : "Scan networks") +
-                                    '</button></div><div class="wifi-list" aria-label="Available networks">' +
+                                      ? l10n.markup('<span class="spinner"></span>Scanning…')
+                                      : l10n.text("Scan networks")) +
+                                    l10n.markup('</button></div><div class="wifi-list" aria-label="Available networks">') +
                                     s +
                                     '</div><div class="wifi-note">' +
                                     f +
-                                    "<span><strong>2.4 GHz only.</strong> Kukushka’s radio does not support 5 GHz networks. Move closer to the router if your network is missing.</span></div>" +
+                                    l10n.markup("<span><strong>2.4 GHz only.</strong> Kukushka’s radio does not support 5 GHz networks. Move closer to the router if your network is missing.</span></div>") +
                                     (a
                                       ? '<div class="field setup-pw"><label for="setup-wifi-pw">Password for ' +
                                         k(a.ssid) +
@@ -1911,17 +1928,17 @@
                                         k(e.password) +
                                         '" autocomplete="current-password" spellcheck="false" placeholder="' +
                                         (a.auth
-                                          ? "Wi-Fi password"
-                                          : "Open network — leave blank") +
+                                          ? l10n.text("Wi-Fi password")
+                                          : l10n.text("Open network — leave blank")) +
                                         '"><button class="affix-btn" type="button" data-action="setup-toggle-pw">' +
-                                        (e.showPw ? "Hide" : "Show") +
+                                        (e.showPw ? l10n.text("Hide") : l10n.text("Show")) +
                                         '</button></div><p class="hint">' +
                                         (a.auth
                                           ? "The password is sent over the clock’s local connection and saved in its NVS memory."
                                           : "This network is open; no password is needed.") +
                                         "</p></div>"
                                       : "") +
-                                    '<button type="button" class="skip-link-btn" data-action="setup-skip-wifi">Skip Wi-Fi for now — stay in AP mode</button>'
+                                    l10n.markup('<button type="button" class="skip-link-btn" data-action="setup-skip-wifi">Skip Wi-Fi for now — stay in AP mode</button>')
                                   );
                                 })(e)
                               : (function (e, t) {
@@ -1963,60 +1980,60 @@
                                     return t.id === e.tz;
                                   });
                                   return (
-                                    '<h2 class="wizard-step-title">Set the timezone</h2><p class="wizard-step-sub">The clock keeps time offline and uses this timezone for the face and for alarm schedules.</p><div class="field"><label for="setup-tz">Timezone</label><select class="input" id="setup-tz">' +
+                                    l10n.markup('<h2 class="wizard-step-title">Set the timezone</h2><p class="wizard-step-sub">The clock keeps time offline and uses this timezone for the face and for alarm schedules.</p><div class="field"><label for="setup-tz">Timezone</label><select class="input" id="setup-tz">') +
                                     s +
-                                    '</select></div><div class="tz-current"><span>Current time in <b id="tz-name">' +
+                                    l10n.markup('</select></div><div class="tz-current"><span>Current time in <b id="tz-name">') +
                                     k(n ? n.label : e.tz) +
                                     '</b></span><strong id="tz-preview">' +
                                     k(O(e.tz)) +
-                                    '</strong></div><p class="hint" style="margin-top:10px">Offsets come from the device’s timezone list. Daylight saving is handled by the clock firmware.</p>' +
+                                    l10n.markup('</strong></div><p class="hint" style="margin-top:10px">Offsets come from the device’s timezone list. Daylight saving is handled by the clock firmware.</p>') +
                                     (e.ssid
-                                      ? '<p class="hint" style="margin-top:10px">After Connect, the clock saves the settings and joins <strong>' +
+                                      ? l10n.markup('<p class="hint" style="margin-top:10px">After Connect, the clock saves the settings and joins <strong>') +
                                         k(e.ssid) +
-                                        "</strong>. The AP stays available until it succeeds.</p>"
-                                      : '<p class="hint" style="margin-top:10px">No Wi-Fi selected. Setup will finish in AP mode; you can add a network later from the Network page.</p>')
+                                        l10n.markup("</strong>. The AP stays available until it succeeds.</p>")
+                                      : l10n.markup('<p class="hint" style="margin-top:10px">No Wi-Fi selected. Setup will finish in AP mode; you can add a network later from the Network page.</p>'))
                                   );
                                 })(e, s);
                       var r =
                           4 === e.step
                             ? e.ssid
-                              ? "Connect"
-                              : "Finish setup"
-                            : "Continue",
+                              ? l10n.text("Connect")
+                              : l10n.text("Finish setup")
+                            : l10n.text("Continue"),
                         c =
-                          '<section class="ap-card setup-ap" aria-label="Access point details"><div class="ap-head"><span class="panel-title">You are on the clock’s own Wi-Fi</span><span class="ap-badge"><span class="dot"></span>AP MODE</span></div><dl class="ap-facts"><div class="ap-fact"><dt>Network</dt><dd class="mono" data-live="ap-ssid">' +
+                          l10n.markup('<section class="ap-card setup-ap" aria-label="Access point details"><div class="ap-head"><span class="panel-title">You are on the clock’s own Wi-Fi</span><span class="ap-badge"><span class="dot"></span>AP MODE</span></div><dl class="ap-facts"><div class="ap-fact"><dt>Network</dt><dd class="mono" data-live="ap-ssid">') +
                           k(a.ssid) +
-                          '</dd></div><div class="ap-fact"><dt>Password</dt><dd class="mono" data-live="ap-password">' +
+                          l10n.markup('</dd></div><div class="ap-fact"><dt>Password</dt><dd class="mono" data-live="ap-password">') +
                           k(a.password) +
-                          '</dd></div><div class="ap-fact"><dt>IP address</dt><dd class="mono" data-live="ap-ip">' +
+                          l10n.markup('</dd></div><div class="ap-fact"><dt>IP address</dt><dd class="mono" data-live="ap-ip">') +
                           k(a.ip) +
-                          '</dd></div></dl><p class="ap-note">Served by the clock — no internet needed.</p></section>',
+                          l10n.markup('</dd></div></dl><p class="ap-note">Served by the clock — no internet needed.</p></section>'),
                         d = e.error
                           ? '<div class="form-error" role="alert" style="margin-top:16px">' +
                             k(e.error) +
                             "</div>"
                           : "";
                       return (
-                        '<div class="setup-shell"><div class="setup-head"><div class="eyebrow">First-run setup</div><h1>Set up your Kukushka</h1><p>Language, name, Wi-Fi, timezone.</p></div>' +
+                        l10n.markup('<div class="setup-shell"><div class="setup-head"><div class="eyebrow">First-run setup</div><h1>Set up your Kukushka</h1><p>Language, name, Wi-Fi, timezone.</p></div>') +
                         c +
-                        '<div class="stepper" aria-label="Setup progress">' +
+                        l10n.markup('<div class="stepper" aria-label="Setup progress">') +
                         i +
                         '</div><section class="panel"><div class="wizard-body">' +
                         t +
                         d +
                         '</div><div class="wizard-foot"><button class="btn ghost" type="button" data-action="setup-back"' +
                         (1 === e.step || e.connecting ? " disabled" : "") +
-                        '>Back</button><span class="wizard-count">Step ' +
+                        l10n.markup('>Back</button><span class="wizard-count">Step ') +
                         e.step +
                         ' of 4</span><div class="wizard-foot-actions">' +
                         (3 !== e.step || e.ssid
                           ? ""
-                          : '<button class="btn ghost" type="button" data-action="setup-skip-wifi">Skip Wi-Fi</button>') +
+                          : l10n.markup('<button class="btn ghost" type="button" data-action="setup-skip-wifi">Skip Wi-Fi</button>')) +
                         '<button class="btn primary" type="button" data-action="setup-next"' +
                         (e.connecting ? " disabled" : "") +
                         ">" +
                         (e.connecting
-                          ? '<span class="spinner"></span>Connecting…'
+                          ? l10n.markup('<span class="spinner"></span>Connecting…')
                           : r) +
                         "</button></div></div></section></div>"
                       );
@@ -2108,14 +2125,14 @@
   function de() {
     ((w.clock.dirty = !0),
       y(".save-state").forEach(function (e) {
-        ((e.textContent = "Unsaved changes"), e.classList.add("dirty"));
+        ((e.textContent = l10n.text("Unsaved changes")), e.classList.add("dirty"));
       }));
   }
   function ue() {
     y(".save-state").forEach(function (e) {
       ((e.textContent = w.clock.dirty
-        ? "Unsaved changes"
-        : "Changes apply on save"),
+        ? l10n.text("Unsaved changes")
+        : l10n.text("Changes apply on save")),
         e.classList.toggle("dirty", w.clock.dirty));
     });
   }
@@ -2147,7 +2164,7 @@
           : { text: x(t) + ":" + x(a), mer: "" };
       })(e),
       a = !Array.isArray(e.days) || !e.days.length || !!e.one_shot,
-      s = e.label || "Alarm";
+      s = e.label || l10n.text("Alarm");
     return (
       '<article class="alarm-row' +
       (e.enabled ? "" : " off") +
@@ -2163,12 +2180,12 @@
       '</span><span class="tag ' +
       (e.enabled ? "accent" : "") +
       '" data-alarm-state>' +
-      (e.enabled ? "On" : "Off") +
-      '</span></div><div class="alarm-extra">Melody ' +
+      (e.enabled ? l10n.text("On") : l10n.text("Off")) +
+      l10n.markup('</span></div><div class="alarm-extra">Melody ') +
       (Number(e.melody) + 1) +
-      "<span>·</span>Snooze " +
+      l10n.markup("<span>·</span>Snooze ") +
       (e.snooze_min || 5) +
-      ' min</div></div><div class="alarm-actions"><label class="switch alarm-switch" title="Enable alarm"><input type="checkbox" data-alarm-toggle="' +
+      l10n.markup(' min</div></div><div class="alarm-actions"><label class="switch alarm-switch" title="Enable alarm"><input type="checkbox" data-alarm-toggle="') +
       k(e.id) +
       '" ' +
       (e.enabled ? "checked" : "") +
@@ -2222,12 +2239,12 @@
         c = e && Array.isArray(e.days) ? e.days.map(Number) : [];
       ((g("#modal-root").innerHTML =
         '<div class="modal-backdrop" id="alarm-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="alarm-dialog-title"><div class="modal-head"><div><h2 id="alarm-dialog-title">' +
-        (t ? "Edit alarm" : "Add alarm") +
-        '</h2><div class="modal-sub">Saved on the clock</div></div><button type="button" class="modal-close" aria-label="Close dialog">&times;</button></div><form id="alarm-form"><div class="modal-body"><div class="field"><label for="alarm-hour">Time</label><div class="time-inputs"><input class="time-input" id="alarm-hour" type="number" inputmode="numeric" min="0" max="23" value="' +
+        (t ? l10n.text("Edit alarm") : l10n.text("Add alarm")) +
+        l10n.markup('</h2><div class="modal-sub">Saved on the clock</div></div><button type="button" class="modal-close" aria-label="Close dialog">&times;</button></div><form id="alarm-form"><div class="modal-body"><div class="field"><label for="alarm-hour">Time</label><div class="time-inputs"><input class="time-input" id="alarm-hour" type="number" inputmode="numeric" min="0" max="23" value="') +
         x(n) +
-        '" aria-label="Hour"><span class="time-colon">:</span><input class="time-input" id="alarm-minute" type="number" inputmode="numeric" min="0" max="59" value="' +
+        l10n.markup('" aria-label="Hour"><span class="time-colon">:</span><input class="time-input" id="alarm-minute" type="number" inputmode="numeric" min="0" max="59" value="') +
         x(o) +
-        '" aria-label="Minute"></div><div class="time-hint">24-hour time · the clock uses its own timezone</div></div><div class="field"><span class="field-label">Repeat</span><div class="days" id="alarm-days" role="group" aria-label="Days of the week">' +
+        l10n.markup('" aria-label="Minute"></div><div class="time-hint">24-hour time · the clock uses its own timezone</div></div><div class="field"><span class="field-label">Repeat</span><div class="days" id="alarm-days" role="group" aria-label="Days of the week">') +
         i
           .map(function (e, t) {
             var a = -1 !== c.indexOf(t);
@@ -2247,14 +2264,14 @@
           })
           .join("") +
         '</div><div class="days-hint"><span id="alarm-days-hint">' +
-        (c.length ? D(c, !1) : "Once — no repeat") +
-        '</span><span>S S M T W T F</span></div></div><div class="field"><label for="alarm-label">Label <span class="muted">(optional)</span></label><input class="input" id="alarm-label" maxlength="24" autocomplete="off" placeholder="Wake up" value="' +
+        (c.length ? D(c, !1) : l10n.text("Once — no repeat")) +
+        l10n.markup('</span><span>S S M T W T F</span></div></div><div class="field"><label for="alarm-label">Label <span class="muted">(optional)</span></label><input class="input" id="alarm-label" maxlength="24" autocomplete="off" placeholder="Wake up" value="') +
         k((e && e.label) || "") +
         '"><div class="char-count" id="alarm-label-count">' +
         String(((e && e.label) || "").length) +
-        '/24</div></div><div class="field-row"><div class="field"><label for="alarm-snooze">Snooze (minutes)</label><input class="input" id="alarm-snooze" type="number" min="1" max="30" value="' +
+        l10n.markup('/24</div></div><div class="field-row"><div class="field"><label for="alarm-snooze">Snooze (minutes)</label><input class="input" id="alarm-snooze" type="number" min="1" max="30" value="') +
         ((e && e.snooze_min) || 5) +
-        '"></div><div class="field"><label for="alarm-melody">Melody</label><select class="input" id="alarm-melody">' +
+        l10n.markup('"></div><div class="field"><label for="alarm-melody">Melody</label><select class="input" id="alarm-melody">') +
         [0, 1, 2]
           .map(function (t) {
             return (
@@ -2262,21 +2279,21 @@
               t +
               '"' +
               (Number(e && e.melody) === t ? " selected" : "") +
-              ">Melody " +
+              l10n.markup(">Melody ") +
               (t + 1) +
               (0 === t ? " (default)" : "") +
               "</option>"
             );
           })
           .join("") +
-        '</select></div></div><p class="hint">Melody choices are placeholders in this slice; the clock uses its built-in tone.</p><div class="toggle-line"><span>Enabled</span><label class="switch"><input type="checkbox" id="alarm-enabled" ' +
+        l10n.markup('</select></div></div><p class="hint">Melody choices are placeholders in this slice; the clock uses its built-in tone.</p><div class="toggle-line"><span>Enabled</span><label class="switch"><input type="checkbox" id="alarm-enabled" ') +
         (e ? (e.enabled ? "checked" : "") : "checked") +
         '><span class="track"></span></label></div><div class="form-error" id="alarm-form-error" hidden></div></div><div class="modal-foot"><div>' +
         (t
-          ? '<button type="button" class="btn sm" data-test="1">Test ring</button>'
+          ? l10n.markup('<button type="button" class="btn sm" data-test="1">Test ring</button>')
           : "") +
-        '</div><div class="right"><button type="button" class="btn ghost" data-close="1">Cancel</button><button type="submit" class="btn primary" id="alarm-save">' +
-        (t ? "Save alarm" : "Add alarm") +
+        l10n.markup('</div><div class="right"><button type="button" class="btn ghost" data-close="1">Cancel</button><button type="submit" class="btn primary" id="alarm-save">') +
+        (t ? l10n.text("Save alarm") : l10n.text("Add alarm")) +
         "</button></div></div></form></div></div>"),
         document.body.classList.add("modal-open"));
       var l = g("#alarm-backdrop"),
@@ -2303,7 +2320,7 @@
             });
             g("#alarm-days-hint").textContent = a.length
               ? D(a, !1)
-              : "Once — no repeat";
+              : l10n.text("Once — no repeat");
           });
         }),
         p.addEventListener("input", function () {
@@ -2341,12 +2358,12 @@
             (t
               ? await I("/alarms/" + e.id, { method: "PATCH", body: c })
               : await I("/alarms", { method: "POST", body: c }),
-              U(t ? "Alarm updated" : "Alarm added", "success"),
+              U(t ? l10n.text("Alarm updated") : l10n.text("Alarm added"), "success"),
               we(),
               await Y(),
               "alarms" === w.route && ce());
           } catch (e) {
-            ((d.disabled = !1), f(e.message || "Could not save the alarm."));
+            ((d.disabled = !1), f(e.message || l10n.text("Could not save the alarm.")));
           }
         }),
         setTimeout(function () {
@@ -2366,7 +2383,7 @@
     if (e && !e.connecting) {
       if (((e.error = ""), 2 === e.step)) {
         if (!e.name.trim())
-          return ((e.error = "Give your clock a name."), void ce());
+          return ((e.error = l10n.text("Give your clock a name.")), void ce());
         if (e.name.trim().length > 32)
           return (
             (e.error = "The device name must be 32 characters or fewer."),
@@ -2392,7 +2409,7 @@
         : (async function () {
             var e = w.wiz;
             if (!e || e.connecting) return;
-            if (!e.tz) return ((e.error = "Choose a timezone."), void ce());
+            if (!e.tz) return ((e.error = l10n.text("Choose a timezone.")), void ce());
             ((e.connecting = !0), (e.error = ""), ce());
             var t = {
               lang: e.lang,
@@ -2418,10 +2435,11 @@
                   lang: t.lang,
                   tz: t.tz,
                 })),
+                l10n.set(t.lang, true),
                 (e.done = !0),
                 (e.result = a || {}),
                 (e.connecting = !1),
-                U("Setup saved to the clock", "success"),
+                U(l10n.text("Setup saved to the clock"), "success"),
                 ce());
               try {
                 await K(!0);
@@ -2430,7 +2448,7 @@
               ((e.connecting = !1),
                 (e.error =
                   t.message ||
-                  "Setup could not be completed. Check the details and try again."),
+                  l10n.text("Setup could not be completed. Check the details and try again.")),
                 ce());
             }
           })();
@@ -2444,15 +2462,15 @@
     return new Promise(function (t) {
       ((g("#modal-root").innerHTML =
         '<div class="modal-backdrop" id="confirm-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title"><div class="modal-head"><h2 id="confirm-title">' +
-        k(e.title || "Confirm") +
-        '</h2><button type="button" class="modal-close" aria-label="Close dialog">&times;</button></div><div class="modal-body"><div class="confirm-row"><div class="confirm-icon">' +
+        k(e.title || l10n.text("Confirm")) +
+        l10n.markup('</h2><button type="button" class="modal-close" aria-label="Close dialog">&times;</button></div><div class="modal-body"><div class="confirm-row"><div class="confirm-icon">') +
         f +
         '</div><div class="modal-desc">' +
         k(e.message || "") +
-        '</div></div></div><div class="modal-foot"><div></div><div class="right"><button type="button" class="btn ghost" data-cancel="1">Cancel</button><button type="button" class="btn ' +
+        l10n.markup('</div></div></div><div class="modal-foot"><div></div><div class="right"><button type="button" class="btn ghost" data-cancel="1">Cancel</button><button type="button" class="btn ') +
         (e.danger ? "danger" : "primary") +
         '" data-ok="1">' +
-        k(e.confirmLabel || "Confirm") +
+        k(e.confirmLabel || l10n.text("Confirm")) +
         "</button></div></div></div></div>"),
         document.body.classList.add("modal-open"));
       var a = g("#confirm-backdrop"),
@@ -2490,7 +2508,7 @@
         }),
           w.status && (w.status.ringing = null),
           V(),
-          U("Snoozed for 5 minutes", "success"));
+          U(l10n.text("Snoozed for 5 minutes"), "success"));
         try {
           await K(!0);
         } catch (e) {}
@@ -2509,7 +2527,7 @@
       (await I(t, { method: "POST" }),
         w.status && (w.status.ringing = null),
         V(),
-        U("Alarm stopped", "success"));
+        U(l10n.text("Alarm stopped"), "success"));
       try {
         await K(!0);
       } catch (e) {}
@@ -2533,7 +2551,7 @@
     } catch (e) {
       (W(), U("The clock is still unreachable", "error"));
     } finally {
-      e && ((e.disabled = !1), (e.textContent = "Retry"));
+      e && ((e.disabled = !1), (e.textContent = l10n.text("Retry")));
     }
   }
   function Te(e) {
@@ -2561,19 +2579,19 @@
     }
   }
   function Ne(e) {
-    return n[Number(e)] || "Unknown conditions";
+    return n[Number(e)] || l10n.text("Unknown conditions");
   }
   const tickerControls = [
-    ["passes", "Passes per headline", 1, 5],
-    ["first_speed", "First pass (px/s)", 10, 240],
-    ["speed", "Later passes (px/s)", 10, 120],
-    ["gap_s", "Pause between headlines (s)", 0, 60],
+    ["passes", l10n.text("Passes per headline"), 1, 5],
+    ["first_speed", l10n.text("First pass (px/s)"), 10, 240],
+    ["speed", l10n.text("Later passes (px/s)"), 10, 120],
+    ["gap_s", l10n.text("Pause between headlines (s)"), 0, 60],
   ];
 
   function renderFeeds(draft, newsStatus, busy) {
     const { news, ticker } = draft;
     if (!news.profiles.length) {
-      return '<div class="content-empty">Feed settings are unavailable. Reload the page to retry.</div>';
+      return l10n.markup('<div class="content-empty">Feed settings are unavailable. Reload the page to retry.</div>');
     }
     const active = w.content.config?.news?.profile || news.profile;
     const choices = news.profiles.map(profile =>
@@ -2582,13 +2600,13 @@
     const sources = news.feeds.map((feed, i) => {
       const label = feed.url === feed.preset_url
         ? feed.preset_name
-        : feed.url ? `Custom source ${i + 1}` : `Source ${i + 1}`;
+        : feed.url ? `${l10n.text("Custom source")} ${i + 1}` : `${l10n.text("Source")} ${i + 1}`;
       return `<div class="feed-editor">
         <label for="feed-url-${i}">${k(label)}</label>
         <input class="input" id="feed-url-${i}" data-feed-url="${i}" type="url" maxlength="190"
                value="${k(feed.url)}" placeholder="https://example.com/rss.xml" autocomplete="off" spellcheck="false">
         <div class="feed-edit-actions">
-          ${feed.preset_url ? `<button type="button" class="btn sm ghost" data-action="feed-restore" data-index="${i}" aria-label="Restore ${k(feed.preset_name)}">Restore</button>` : ""}
+          ${feed.preset_url ? `<button type="button" class="btn sm ghost" data-action="feed-restore" data-index="${i}" aria-label="Restore ${k(feed.preset_name)}">${l10n.text("Restore")}</button>` : ""}
           <label class="switch"><input type="checkbox" data-feed-toggle="${i}" ${feed.enabled ? "checked" : ""}
             aria-label="Enable ${k(label)}"><span class="track"></span></label>
         </div>
@@ -2601,36 +2619,36 @@
     ).join("");
     return `<div class="feeds-layout">
       <section class="panel content-panel">
-        <div class="panel-head"><span class="panel-title">News sources</span>
+        <div class="panel-head"><span class="panel-title">${l10n.text("News sources")}</span>
           <button class="btn sm ghost" type="button" data-action="content-refresh" data-what="news" data-content-refresh="news"
-                  ${busy || active !== news.profile ? "disabled" : ""}>Refresh now</button>
+                  ${busy || active !== news.profile ? "disabled" : ""}>${l10n.text("Refresh now")}</button>
         </div>
         <div class="panel-body">
-          <div class="field"><label for="feed-language">News language</label>
+          <div class="field"><label for="feed-language">${l10n.text("News language")}</label>
             <select class="input" id="feed-language">${choices}</select></div>
-          <p class="hint">The clock fetches enabled feeds for the saved language. Replace any URL with your own RSS or Atom feed.</p>
+          <p class="hint">${l10n.text("The clock fetches enabled feeds for the saved language. Replace any URL with your own RSS or Atom feed.")}</p>
           <div class="feed-list">${sources}</div>
           <div class="field-row content-fields">
-            <div class="field"><label for="content-news-keywords">Keywords</label>
+            <div class="field"><label for="content-news-keywords">${l10n.text("Keywords")}</label>
               <input class="input" id="content-news-keywords" maxlength="96" data-content-field="news.keywords" value="${k(news.keywords)}"></div>
-            <div class="field"><label for="content-news-stopwords">Stopwords</label>
+            <div class="field"><label for="content-news-stopwords">${l10n.text("Stopwords")}</label>
               <input class="input" id="content-news-stopwords" maxlength="96" data-content-field="news.stopwords" value="${k(news.stopwords)}"></div>
           </div>
-          <div class="field"><label for="content-news-interval">Refresh interval (min)</label>
+          <div class="field"><label for="content-news-interval">${l10n.text("Refresh interval (min)")}</label>
             <input class="input" id="content-news-interval" type="number" min="5" max="1440"
                    data-content-field="news.interval_min" value="${k(news.interval_min)}"></div>
           ${active === news.profile ? `<div id="content-news-live">${Me(newsStatus)}</div>` :
-            '<p class="hint">Save to switch the clock to this language.</p>'}
+            l10n.markup('<p class="hint">Save to switch the clock to this language.</p>')}
         </div>
       </section>
       <section class="panel content-panel">
-        <div class="panel-head"><span class="panel-title">News ticker</span>
+        <div class="panel-head"><span class="panel-title">${l10n.text("News ticker")}</span>
           <label class="switch"><input type="checkbox" data-content-toggle="ticker.enabled" ${ticker.enabled ? "checked" : ""}
-            aria-label="Enable news ticker"><span class="track"></span></label>
+            aria-label="${l10n.text("Enable news ticker")}"><span class="track"></span></label>
         </div>
         <div class="panel-body">
           <div class="ticker-fields">${controls}</div>
-          <p class="hint">Up to 30 new headlines in any 24 hours. When there is no headline to show, the clock uses the whole screen.</p>
+          <p class="hint">${l10n.text("Up to 30 new headlines in any 24 hours. When there is no headline to show, the clock uses the whole screen.")}</p>
         </div>
       </section>
     </div>`;
@@ -2743,17 +2761,17 @@
       r = Array.isArray(s.rates) ? s.rates : [],
       o = a.valid
         ? Se(a.temp) + Te(a.units) + " · " + (a.city || "—")
-        : "No data yet",
-      c = s.valid && r[0] ? r[0].pair + " " + Se(r[0].rate, 4) : "No data yet";
+        : l10n.text("No data yet"),
+      c = s.valid && r[0] ? r[0].pair + " " + Se(r[0].rate, 4) : l10n.text("No data yet");
     return (
-      '<div class="snapshot-head"><b>Content</b><a href="#/content">Manage →</a></div><div class="snapshot-row"><span>News</span><span>' +
-      (i.length ? i.length + " headlines" : "No data") +
-      '</span></div><div class="snapshot-row"><span>Weather</span><span>' +
+      l10n.markup('<div class="snapshot-head"><b>Content</b><a href="#/content">Manage →</a></div><div class="snapshot-row"><span>News</span><span>') +
+      (i.length ? i.length + " headlines" : l10n.text("No data")) +
+      l10n.markup('</span></div><div class="snapshot-row"><span>Weather</span><span>') +
       k(o) +
-      '</span></div><div class="snapshot-row"><span>Rates</span><span>' +
+      l10n.markup('</span></div><div class="snapshot-row"><span>Rates</span><span>') +
       k(c) +
       '</span></div><div class="snapshot-row"><span>Ticker</span><span>' +
-      (!1 === n.enabled ? "Off" : "On · " + (n.speed || 40) + " px/s") +
+      (!1 === n.enabled ? l10n.text("Off") : "On · " + (n.speed || 40) + " px/s") +
       "</span></div>"
     );
   }
@@ -2765,7 +2783,7 @@
     e = e || {};
     var t = Array.isArray(e.items) ? e.items.slice(0, 8) : [],
       a =
-        '<div class="content-live-head"><span>Current headlines</span><span>' +
+        l10n.markup('<div class="content-live-head"><span>Current headlines</span><span>') +
         k(ze(e.updated)) +
         "</span></div>" +
         (e.error ? '<div class="content-error">' + k(e.error) + "</div>" : "");
@@ -2785,11 +2803,11 @@
             .join("") +
           "</div>"
       : a +
-          '<div class="content-empty">No headlines cached yet. Refresh news to fetch the feeds.</div>';
+          l10n.markup('<div class="content-empty">No headlines cached yet. Refresh news to fetch the feeds.</div>');
   }
   function Re(e) {
     if (!(e = e || {}).valid)
-      return '<div class="content-live-head"><span>Current conditions</span><span>No data</span></div><div class="content-empty">No weather cached yet. Refresh weather to fetch the forecast.</div>';
+      return l10n.markup('<div class="content-live-head"><span>Current conditions</span><span>No data</span></div><div class="content-empty">No weather cached yet. Refresh weather to fetch the forecast.</div>');
     var t = Te(e.units),
       a = Array.isArray(e.daily) ? e.daily.slice(0, 3) : [],
       s = a.length
@@ -2830,7 +2848,7 @@
           "</div>"
         : "";
     return (
-      '<div class="content-live-head"><span>Current conditions</span><span>' +
+      l10n.markup('<div class="content-live-head"><span>Current conditions</span><span>') +
       k(ze(e.updated)) +
       '</span></div><div class="weather-now"><div class="weather-main"><div class="weather-temp">' +
       k(Se(e.temp)) +
@@ -2840,12 +2858,12 @@
       k(e.city || "—") +
       " · " +
       k(Ne(e.code)) +
-      '</div></div><div class="weather-facts"><span>Feels ' +
+      l10n.markup('</div></div><div class="weather-facts"><span>Feels ') +
       k(Se(e.feels)) +
       t +
-      "</span><span>Humidity " +
+      l10n.markup("</span><span>Humidity ") +
       k(Se(e.humidity, 0)) +
-      "%</span><span>Wind " +
+      l10n.markup("%</span><span>Wind ") +
       k(Se(e.wind_kmh)) +
       " km/h</span></div></div>" +
       s
@@ -2853,7 +2871,7 @@
   }
   function De(e) {
     if (!(e = e || {}).valid)
-      return '<div class="content-live-head"><span>Rates</span><span>No data</span></div><div class="content-empty">No rates cached yet. Refresh currencies to fetch them.</div>';
+      return l10n.markup('<div class="content-live-head"><span>Rates</span><span>No data</span></div><div class="content-empty">No rates cached yet. Refresh currencies to fetch them.</div>');
     var t = Array.isArray(e.rates) ? e.rates : [],
       a = t.length
         ? t
@@ -2875,10 +2893,10 @@
               );
             })
             .join("")
-        : '<div class="content-empty">No pairs configured. Add a pair to fetch rates.</div>';
+        : l10n.markup('<div class="content-empty">No pairs configured. Add a pair to fetch rates.</div>');
     return (
       '<div class="content-live-head"><span>' +
-      k(e.base || "Rates") +
+      k(e.base || l10n.text("Rates")) +
       " rates</span><span>" +
       k(ze(e.updated)) +
       '</span></div><div class="fx-list">' +
@@ -2907,7 +2925,7 @@
   function He() {
     ((w.content.dirty = !0),
       y(".content-save-state").forEach(function (e) {
-        ((e.textContent = "Unsaved changes"), e.classList.add("dirty"));
+        ((e.textContent = l10n.text("Unsaved changes")), e.classList.add("dirty"));
       }));
   }
   async function resolveWeatherCity(weather, saved) {
@@ -2945,13 +2963,13 @@
         !Number.isFinite(place.latitude) ||
         !Number.isFinite(place.longitude)
       ) {
-        throw new Error("No matching place");
+        throw new Error(l10n.text("No matching place"));
       }
       weather.lat = place.latitude;
       weather.lon = place.longitude;
     } catch (error) {
       U(
-        "Could not find coordinates for “" +
+        l10n.text("Could not find coordinates for “") +
           city +
           "”. Check the city or enter both coordinates.",
         "error",
@@ -2965,20 +2983,20 @@
       const feedsPage = w.route === "feeds";
       var e = (function (e) {
         if (feedsPage) {
-          if (!e.news.profile) return "Choose a news language.";
+          if (!e.news.profile) return l10n.text("Choose a news language.");
           const urls = new Set();
           for (const [index, feed] of e.news.feeds.entries()) {
             const url = feed.url.trim();
             if (!url) continue;
             if (!/^https?:\/\/[^/\s][^\s]*$/.test(url) || url.length > 190)
-              return "Source " + (index + 1) + " needs an http(s) URL of up to 190 characters.";
-            if (urls.has(url)) return "Each source needs a different feed URL.";
+              return l10n.text("Source ") + (index + 1) + " needs an http(s) URL of up to 190 characters.";
+            if (urls.has(url)) return l10n.text("Each source needs a different feed URL.");
             urls.add(url);
           }
           if (String(e.news.keywords || "").length > 96)
-            return "Keywords must be 96 characters or fewer.";
+            return l10n.text("Keywords must be 96 characters or fewer.");
           if (String(e.news.stopwords || "").length > 96)
-            return "Stopwords must be 96 characters or fewer.";
+            return l10n.text("Stopwords must be 96 characters or fewer.");
           if (
             !Number.isInteger(Number(e.news.interval_min)) ||
             Number(e.news.interval_min) < 5 ||
@@ -2993,7 +3011,7 @@
           return "";
         }
         if (!String(e.weather.city || "").trim())
-          return "Weather city cannot be empty.";
+          return l10n.text("Weather city cannot be empty.");
         var s = Number(e.weather.lat),
           n = Number(e.weather.lon);
         if (!Number.isFinite(s) || s < -90 || s > 90)
@@ -3012,7 +3030,7 @@
         if (!/^[A-Z]{3}$/.test(i))
           return "Base currency must be three uppercase letters.";
         if (e.fx.pairs.length > 6)
-          return "At most six currency pairs are allowed.";
+          return l10n.text("At most six currency pairs are allowed.");
         for (var r = {}, o = 0; o < e.fx.pairs.length; o++) {
           var c = String(e.fx.pairs[o] || "").toUpperCase();
           if (!/^[A-Z]{3}$/.test(c))
@@ -3036,7 +3054,7 @@
           a = g('[data-action="content-save"]');
         a &&
           ((a.disabled = !0),
-          (a.innerHTML = '<span class="spinner"></span>Saving…'));
+          (a.innerHTML = l10n.markup('<span class="spinner"></span>Saving…')));
         try {
           t = w.content.draft;
           if (!feedsPage) await resolveWeatherCity(t.weather, w.content.config?.weather);
@@ -3081,13 +3099,13 @@
             (w.content.draft = Ae(s)),
             (w.content.dirty = !1),
             (w.content.saving = !1),
-            U(feedsPage ? "Feed settings saved to the clock" : "Content settings saved to the clock", "success"),
+            U(feedsPage ? l10n.text("Feed settings saved to the clock") : l10n.text("Content settings saved to the clock"), "success"),
             ce());
         } catch (e) {
           ((w.content.saving = !1),
             a &&
               a.isConnected &&
-              ((a.disabled = !1), (a.textContent = feedsPage ? "Save feed settings" : "Save content settings")));
+              ((a.disabled = !1), (a.textContent = feedsPage ? l10n.text("Save feed settings") : l10n.text("Save content settings"))));
         }
       }
     }
@@ -3102,11 +3120,11 @@
           (await I("/content/refresh", { method: "POST", body: { what: e } }),
             U(
               ({
-                all: "All content",
-                news: "News",
-                weather: "Weather",
-                fx: "Currency rates",
-              }[e] || "Content") + " refresh started",
+                all: l10n.text("All content"),
+                news: l10n.text("News"),
+                weather: l10n.text("Weather"),
+                fx: l10n.text("Currency rates"),
+              }[e] || l10n.text("Content")) + " refresh started",
               "success",
               2200,
             ),
@@ -3144,11 +3162,11 @@
   }
 
   function tgStateLabel(e) {
-    if (!e) return "Loading…";
-    if (e.connected) return "Connected";
-    if (!e.enabled) return "Off";
-    if (!e.token_set) return "No token";
-    return "Connecting…";
+    if (!e) return l10n.text("Loading…");
+    if (e.connected) return l10n.text("Connected");
+    if (!e.enabled) return l10n.text("Off");
+    if (!e.token_set) return l10n.text("No token");
+    return l10n.text("Connecting…");
   }
 
   /* Live part of the Telegram page: updates the text nodes without touching
@@ -3183,7 +3201,7 @@
       last.textContent =
         t.last && t.last.text
           ? t.last.sender + ": " + t.last.text
-          : "No messages yet";
+          : l10n.text("No messages yet");
     }
     var ign = g("#tg-ignored");
     var it = g("#tg-ignored-text");
@@ -3192,12 +3210,12 @@
       ign.hidden = !chat;
       if (chat) {
         it.innerHTML =
-          "Message from " +
+          l10n.text("Message from ") +
           k(t.ignored.sender || "unknown") +
           " (chat " +
           k(String(chat)) +
           ") was ignored. Add this chat id to allowed users. " +
-          '<button class="btn sm" type="button" data-action="tg-add-ignored">Add</button>';
+          l10n.markup('<button class="btn sm" type="button" data-action="tg-add-ignored">Add</button>');
       }
     }
   }
@@ -3215,7 +3233,7 @@
       w.telegram = await I("/telegram", { silent: !0 });
       w.telegramError = null;
     } catch (e) {
-      w.telegramError = e.message || "Telegram status unavailable";
+      w.telegramError = e.message || l10n.text("Telegram status unavailable");
     }
     if (rerender) ce();
     else tgTick();
@@ -3227,45 +3245,45 @@
     var t = w.telegram;
     if (!t) {
       return w.telegramError
-        ? '<div class="alert"><span class="alert-body"><span class="alert-code">Telegram unavailable</span>' +
+        ? l10n.markup('<div class="alert"><span class="alert-body"><span class="alert-code">Telegram unavailable</span>') +
             k(w.telegramError) +
-            ' <button class="btn sm" type="button" data-action="telegram-test" style="margin-left:8px">Retry</button></span></div>'
-        : '<div class="loading" style="min-height:260px"><span class="spinner"></span>Loading bot settings…</div>';
+            l10n.markup(' <button class="btn sm" type="button" data-action="telegram-test" style="margin-left:8px">Retry</button></span></div>')
+        : l10n.markup('<div class="loading" style="min-height:260px"><span class="spinner"></span>Loading bot settings…</div>');
     }
     var head = le(
-      "Android / Telegram",
-      "Telegram",
-      "Messages sent to your bot play right on the clock screen. The clock polls Telegram itself — no server and no public IP.",
-      '<button class="btn ghost" type="button" data-action="telegram-test">Test connection</button><button class="btn primary" type="button" data-action="telegram-save">Save bot settings</button>',
+      l10n.text("Android / Telegram"),
+      l10n.text("Telegram"),
+      l10n.text("Messages sent to your bot play right on the clock screen. The clock polls Telegram itself — no server and no public IP."),
+      l10n.markup('<button class="btn ghost" type="button" data-action="telegram-test">Test connection</button><button class="btn primary" type="button" data-action="telegram-save">Save bot settings</button>'),
     );
     var link =
-      '<section class="panel"><div class="panel-head"><span class="panel-title">Bot link</span><span id="tg-state" class="wifi-state ' +
+      l10n.markup('<section class="panel"><div class="panel-head"><span class="panel-title">Bot link</span><span id="tg-state" class="wifi-state ') +
       (t.connected ? "connected" : "off") +
       '">' +
       k(tgStateLabel(t)) +
       '</span></div><div class="panel-body">' +
-      '<div class="stat-line"><span class="lbl">Bot</span><span class="val" id="tg-bot">' +
+      l10n.markup('<div class="stat-line"><span class="lbl">Bot</span><span class="val" id="tg-bot">') +
       k(t.bot ? "@" + t.bot : "—") +
       '</span></div>' +
-      '<div class="stat-line"><span class="lbl">Token</span><span class="val">' +
-      (t.token_set ? "Saved " + k(t.token_hint || "") : "Not set") +
+      l10n.markup('<div class="stat-line"><span class="lbl">Token</span><span class="val">') +
+      (t.token_set ? l10n.text("Saved ") + k(t.token_hint || "") : l10n.text("Not set")) +
       '</span></div>' +
-      '<div class="stat-line"><span class="lbl">Allowed</span><span class="val">' +
-      (t.allow ? k(t.allow) : "None — messages ignored") +
+      l10n.markup('<div class="stat-line"><span class="lbl">Allowed</span><span class="val">') +
+      (t.allow ? k(t.allow) : l10n.text("None — messages ignored")) +
       '</span></div>' +
-      '<div class="stat-line"><span class="lbl">Unread</span><span class="val" id="tg-unread">' +
+      l10n.markup('<div class="stat-line"><span class="lbl">Unread</span><span class="val" id="tg-unread">') +
       k(String(t.unread || 0)) +
-      '</span></div><div class="stat-line"><span class="lbl">Last message</span><span class="val" id="tg-last">' +
-      (t.last && t.last.text ? k(t.last.sender + ": " + t.last.text) : "No messages yet") +
+      l10n.markup('</span></div><div class="stat-line"><span class="lbl">Last message</span><span class="val" id="tg-last">') +
+      (t.last && t.last.text ? k(t.last.sender + ": " + t.last.text) : l10n.text("No messages yet")) +
       '</span></div>' +
       '<div class="alert" id="tg-error" style="margin-top:14px"' +
       (t.error ? "" : " hidden") +
-      '><span class="alert-body"><span class="alert-code">Bot status</span><span id="tg-error-text">' +
+      l10n.markup('><span class="alert-body"><span class="alert-code">Bot status</span><span id="tg-error-text">') +
       k(t.error || "") +
       '</span></span></div>' +
       '<div class="alert" id="tg-ignored" style="margin-top:14px"' +
       (t.ignored && t.ignored.chat ? "" : " hidden") +
-      '><span class="alert-body"><span class="alert-code">Ignored message</span><span id="tg-ignored-text"></span></span></div>' +
+      l10n.markup('><span class="alert-body"><span class="alert-code">Ignored message</span><span id="tg-ignored-text"></span></span></div>') +
       "</div></section>";
     var allowEntries = (t.allow || "")
       .split(",")
@@ -3281,24 +3299,24 @@
           k(name) +
           '">' +
           k(name) +
-          '<button type="button" data-action="tg-allow-remove" aria-label="Remove">×</button></span>'
+          l10n.markup('<button type="button" data-action="tg-allow-remove" aria-label="Remove">×</button></span>')
         );
       })
       .join("");
     var form =
-      '<section class="panel"><div class="panel-head"><span class="panel-title">Bot settings</span><span class="panel-meta">From @BotFather</span></div><div class="panel-body">' +
-      '<div class="field"><label for="tg-token">Bot token</label><input class="input" id="tg-token" type="password" autocomplete="off" spellcheck="false" placeholder="' +
-      (t.token_set ? "Saved — paste a new token to replace it" : "123456789:AA…") +
-      '"><div class="hint">Stored in the clock’s NVS and never shown again. Leave empty to keep the saved token.</div>' +
+      l10n.markup('<section class="panel"><div class="panel-head"><span class="panel-title">Bot settings</span><span class="panel-meta">From @BotFather</span></div><div class="panel-body">') +
+      l10n.markup('<div class="field"><label for="tg-token">Bot token</label><input class="input" id="tg-token" type="password" autocomplete="off" spellcheck="false" placeholder="') +
+      (t.token_set ? l10n.text("Saved — paste a new token to replace it") : "123456789:AA…") +
+      l10n.markup('"><div class="hint">Stored in the clock’s NVS and never shown again. Leave empty to keep the saved token.</div>') +
       (t.token_set
-        ? '<div style="margin-top:8px"><button class="btn sm danger" type="button" data-action="telegram-token-clear">Clear saved token</button></div>'
+        ? l10n.markup('<div style="margin-top:8px"><button class="btn sm danger" type="button" data-action="telegram-token-clear">Clear saved token</button></div>')
         : "") +
-      '</div><div class="field"><label>Allowed users</label><div class="pair-list" id="tg-allow-chips">' +
-      (allowChips || '<span class="hint">No users yet — every message is ignored.</span>') +
-      '</div><div class="inline-add"><input class="input" id="tg-allow-input" placeholder="@username or chat id" maxlength="40" autocomplete="off" spellcheck="false"><button class="btn sm" type="button" data-action="tg-allow-add">Add</button></div><div class="hint">Up to 10 users. An empty list ignores every message. Use @username or the numeric chat id.</div></div>' +
-      '<div class="switch-row"><div class="row-copy"><div class="row-title">Bot enabled</div><div class="row-sub">Poll Telegram while the clock is online</div></div><label class="switch"><input type="checkbox" id="tg-enabled" ' +
+      l10n.markup('</div><div class="field"><label>Allowed users</label><div class="pair-list" id="tg-allow-chips">') +
+      (allowChips || l10n.markup('<span class="hint">No users yet — every message is ignored.</span>')) +
+      l10n.markup('</div><div class="inline-add"><input class="input" id="tg-allow-input" placeholder="@username or chat id" maxlength="40" autocomplete="off" spellcheck="false"><button class="btn sm" type="button" data-action="tg-allow-add">Add</button></div><div class="hint">Up to 10 users. An empty list ignores every message. Use @username or the numeric chat id.</div></div>') +
+      l10n.markup('<div class="switch-row"><div class="row-copy"><div class="row-title">Bot enabled</div><div class="row-sub">Poll Telegram while the clock is online</div></div><label class="switch"><input type="checkbox" id="tg-enabled" ') +
       (t.enabled ? "checked" : "") +
-      ' aria-label="Bot enabled"><span class="track"></span></label></div>' +
+      l10n.markup(' aria-label="Bot enabled"><span class="track"></span></label></div>') +
       "</div></section>";
     var hours = "";
     for (var h = 0; h < 24; h++) {
@@ -3310,7 +3328,7 @@
       var he = (h2 < 10 ? "0" : "") + h2;
       hoursEnd += '<option value="' + h2 + '"' + (h2 === (t.quiet_end || 0) ? " selected" : "") + ">" + he + ":00</option>";
     }
-    var melodies = ["Telegram", "Gentle", "Ping"];
+    var melodies = [l10n.text("Telegram"), l10n.text("Gentle"), l10n.text("Ping")];
     var melodyOptions = melodies
       .map(function (name, id) {
         return '<option value="' + id + '"' + (id === (t.melody || 0) ? " selected" : "") + ">" + name + "</option>";
@@ -3324,57 +3342,57 @@
       `<option value="${count}" ${count === passes ? "selected" : ""}>${count}</option>`
     ).join("");
     const playback = `<section class="panel">
-      <div class="panel-head"><span class="panel-title">Message playback</span></div>
+      <div class="panel-head"><span class="panel-title">${l10n.text("Message playback")}</span></div>
       <div class="panel-body">
-        <div class="field"><label for="tg-passes">Passes per message</label>
+        <div class="field"><label for="tg-passes">${l10n.text("Passes per message")}</label>
           <select class="input" id="tg-passes">${passOptions}</select>
         </div>
-        <div class="field"><label for="tg-speed">Scroll speed <output id="tg-speed-value" for="tg-speed">${speed}%</output></label>
+        <div class="field"><label for="tg-speed">${l10n.text("Scroll speed")} <output id="tg-speed-value" for="tg-speed">${speed}%</output></label>
           <input class="range" id="tg-speed" type="range" min="50" max="200" step="1" value="${speed}"
                  aria-describedby="tg-speed-hint">
-          <div class="hint" id="tg-speed-hint">100% is the standard fast pace. Save before playing a test message.</div>
+          <div class="hint" id="tg-speed-hint">${l10n.text("100% is the standard fast pace. Save before playing a test message.")}</div>
         </div>
       </div>
     </section>`;
     const textSizeIndex = telegramTextSizes.indexOf(t.text_px);
     const textSize = textSizeIndex < 0 ? telegramTextSizes.indexOf(48) : textSizeIndex;
     var style =
-      '<section class="panel"><div class="panel-head"><span class="panel-title">Message style</span><span class="panel-meta">On the clock</span></div><div class="panel-body">' +
-      '<div class="grid-2"><div class="field"><label for="tg-bg">Background</label><input class="input" id="tg-bg" type="color" value="' +
+      l10n.markup('<section class="panel"><div class="panel-head"><span class="panel-title">Message style</span><span class="panel-meta">On the clock</span></div><div class="panel-body">') +
+      l10n.markup('<div class="grid-2"><div class="field"><label for="tg-bg">Background</label><input class="input" id="tg-bg" type="color" value="') +
       k(t.bg || "#1E9BD7") +
-      '"></div><div class="field"><label for="tg-fg">Text</label><input class="input" id="tg-fg" type="color" value="' +
+      l10n.markup('"></div><div class="field"><label for="tg-fg">Text</label><input class="input" id="tg-fg" type="color" value="') +
       k(t.fg || "#FFFFFF") +
       `"></div></div>
       <div class="field">
-        <label for="tg-text-size">Text size <output id="tg-text-size-value" for="tg-text-size">${telegramTextSizes[textSize]} px</output></label>
+        <label for="tg-text-size">${l10n.text("Text size")} <output id="tg-text-size-value" for="tg-text-size">${telegramTextSizes[textSize]} px</output></label>
         <input class="range" id="tg-text-size" type="range" min="0" max="${telegramTextSizes.length - 1}" step="1"
                value="${textSize}" aria-valuetext="${telegramTextSizes[textSize]} pixels">
       </div></div></section>`;
     var sound =
-      '<section class="panel"><div class="panel-head"><span class="panel-title">Notification sound</span><span class="panel-meta">Clock speaker</span></div><div class="panel-body">' +
-      '<div class="switch-row"><div class="row-copy"><div class="row-title">Play a sound</div><div class="row-sub">A short melody when a message arrives</div></div><label class="switch"><input type="checkbox" id="tg-sound" ' +
+      l10n.markup('<section class="panel"><div class="panel-head"><span class="panel-title">Notification sound</span><span class="panel-meta">Clock speaker</span></div><div class="panel-body">') +
+      l10n.markup('<div class="switch-row"><div class="row-copy"><div class="row-title">Play a sound</div><div class="row-sub">A short melody when a message arrives</div></div><label class="switch"><input type="checkbox" id="tg-sound" ') +
       (t.sound ? "checked" : "") +
-      ' aria-label="Play a sound"><span class="track"></span></label></div>' +
-      '<div class="field"><label for="tg-melody">Melody</label><div class="inline-add"><select class="input" id="tg-melody">' +
+      l10n.markup(' aria-label="Play a sound"><span class="track"></span></label></div>') +
+      l10n.markup('<div class="field"><label for="tg-melody">Melody</label><div class="inline-add"><select class="input" id="tg-melody">') +
       melodyOptions +
-      '</select><button class="btn ghost" type="button" data-action="telegram-sound">Test sound</button></div></div>' +
-      '<div class="field"><label for="tg-volume">Volume <span id="tg-volume-val">' +
+      l10n.markup('</select><button class="btn ghost" type="button" data-action="telegram-sound">Test sound</button></div></div>') +
+      l10n.markup('<div class="field"><label for="tg-volume">Volume <span id="tg-volume-val">') +
       volume +
       '%</span></label><input class="range" id="tg-volume" type="range" min="0" max="100" step="5" value="' +
       volume +
       '"></div>' +
-      '<div class="switch-row"><div class="row-copy"><div class="row-title">Quiet hours</div><div class="row-sub">Mute the message sound in this window</div></div><label class="switch"><input type="checkbox" id="tg-quiet-on" ' +
+      l10n.markup('<div class="switch-row"><div class="row-copy"><div class="row-title">Quiet hours</div><div class="row-sub">Mute the message sound in this window</div></div><label class="switch"><input type="checkbox" id="tg-quiet-on" ') +
       (quietOn ? "checked" : "") +
-      ' aria-label="Quiet hours"><span class="track"></span></label></div>' +
-      '<div class="grid-2"><div class="field"><label for="tg-quiet-start">From</label><select class="input" id="tg-quiet-start">' +
+      l10n.markup(' aria-label="Quiet hours"><span class="track"></span></label></div>') +
+      l10n.markup('<div class="grid-2"><div class="field"><label for="tg-quiet-start">From</label><select class="input" id="tg-quiet-start">') +
       hours +
-      '</select></div><div class="field"><label for="tg-quiet-end">To</label><select class="input" id="tg-quiet-end">' +
+      l10n.markup('</select></div><div class="field"><label for="tg-quiet-end">To</label><select class="input" id="tg-quiet-end">') +
       hoursEnd +
       "</select></div></div></div></section>";
     var aside =
-      '<aside class="split-aside"><section class="panel"><div class="panel-head"><span class="panel-title">Preview</span><span class="panel-meta">240 × 135</span></div><div class="panel-body"><p class="hint" style="margin:0 0 12px">Incoming messages play on the clock: the sender appears in the top line, the text scrolls across a colored band and the bottom line shows the time. The clock keeps the last 10 messages; the front button replays them, a 3-second hold clears them.</p><button class="btn" type="button" data-action="telegram-show">Show test message on the clock</button></div></section>' +
-      '<div class="preview-aside-note"><b>How to connect</b><br>1. Open @BotFather, send /newbot and copy the token.<br>2. Paste the token here and save.<br>3. Write to your bot and add your @username (or chat id) to the allowed list.</div>' +
-      '<div class="preview-aside-note"><b>Privacy.</b> The bot only shows messages from allowed users. Anyone else is ignored, and the page tells you which chat to add.</div></aside>';
+      l10n.markup('<aside class="split-aside"><section class="panel"><div class="panel-head"><span class="panel-title">Preview</span><span class="panel-meta">240 × 135</span></div><div class="panel-body"><p class="hint" style="margin:0 0 12px">Incoming messages play on the clock: the sender appears in the top line, the text scrolls across a colored band and the bottom line shows the time. The clock keeps the last 10 messages; the front button replays them, a 3-second hold clears them.</p><button class="btn" type="button" data-action="telegram-show">Show test message on the clock</button></div></section>') +
+      l10n.markup('<div class="preview-aside-note"><b>How to connect</b><br>1. Open @BotFather, send /newbot and copy the token.<br>2. Paste the token here and save.<br>3. Write to your bot and add your @username (or chat id) to the allowed list.</div>') +
+      l10n.markup('<div class="preview-aside-note"><b>Privacy.</b> The bot only shows messages from allowed users. Anyone else is ignored, and the page tells you which chat to add.</div></aside>');
     return (
       head +
       '<div class="page-split tg-page"><div class="stack">' +
@@ -3422,28 +3440,28 @@
             if (token) body.token = token;
             if (button) {
               button.disabled = !0;
-              button.innerHTML = '<span class="spinner"></span>Saving…';
+              button.innerHTML = l10n.markup('<span class="spinner"></span>Saving…');
             }
             try {
               w.telegram = await I("/telegram", {
                 method: "PATCH",
                 body: body,
               });
-              U("Bot settings saved", "success", 2400);
+              U(l10n.text("Bot settings saved"), "success", 2400);
               ce();
             } catch (e) {
               if (button) {
                 button.disabled = !1;
-                button.textContent = "Save bot settings";
+                button.textContent = l10n.text("Save bot settings");
               }
-              U(e.message || "Could not save the bot settings", "error");
+              U(e.message || l10n.text("Could not save the bot settings"), "error");
             }
           })();
           break;
         case "telegram-test":
           try {
             await I("/telegram/test", { method: "POST" });
-            U("Checking the bot…", "success", 2e3);
+            U(l10n.text("Checking the bot…"), "success", 2e3);
             setTimeout(function () {
               tgPoll();
             }, 2500);
@@ -3453,17 +3471,17 @@
           await (async function () {
             if (
               !(await ge({
-                title: "Clear the saved bot token?",
+                title: l10n.text("Clear the saved bot token?"),
                 message:
                   "The clock stops polling Telegram until you paste a new token. The old token is removed from the device.",
-                confirmLabel: "Clear token",
+                confirmLabel: l10n.text("Clear token"),
                 danger: !0,
               }))
             )
               return;
             try {
               await I("/telegram", { method: "PATCH", body: { clear_token: !0 } });
-              U("Bot token cleared", "success", 2400);
+              U(l10n.text("Bot token cleared"), "success", 2400);
               await tgLoad(!0);
             } catch (e) {
               U(e.message || "Could not clear the token", "error");
@@ -3500,7 +3518,7 @@
             chip.setAttribute("data-user", name);
             chip.innerHTML =
               k(name) +
-              '<button type="button" data-action="tg-allow-remove" aria-label="Remove">×</button>';
+              l10n.markup('<button type="button" data-action="tg-allow-remove" aria-label="Remove">×</button>');
             list.appendChild(chip);
             input.value = "";
             input.focus();
@@ -3512,7 +3530,7 @@
             var list = chip.parentNode;
             chip.remove();
             if (list && !list.querySelector(".pair-chip")) {
-              list.innerHTML = '<span class="hint">No users yet — every message is ignored.</span>';
+              list.innerHTML = l10n.markup('<span class="hint">No users yet — every message is ignored.</span>');
             }
           }
           break;
@@ -3533,7 +3551,7 @@
               await I("/telegram/sound", { method: "POST" });
               U("Playing the melody at " + volume.value + "%", "success", 1800);
             } catch (e) {
-              U(e.message || "Could not play the sound", "error");
+              U(e.message || l10n.text("Could not play the sound"), "error");
             }
           })();
           break;
@@ -3542,11 +3560,11 @@
             await I("/telegram/message", {
               method: "POST",
               body: {
-                sender: "Telegram",
-                text: "Test message from the web page. Incoming messages look like this on the clock.",
+                sender: l10n.text("Telegram"),
+                text: l10n.text("Test message from the web page. Incoming messages look like this on the clock."),
               },
             });
-            U("Test message shown on the clock", "success", 2600);
+            U(l10n.text("Test message shown on the clock"), "success", 2600);
           } catch (e) {}
           break;
         case "tg-add-ignored": {
@@ -3575,7 +3593,7 @@
             (await Q(),
               await K(!0),
               ce(),
-              U("System information refreshed", "success", 2200));
+              U(l10n.text("System information refreshed"), "success", 2200));
           } catch (e) {}
           break;
         case "change-password":
@@ -3588,16 +3606,16 @@
           await (async function () {
             if (
               await ge({
-                title: "Reboot the clock?",
+                title: l10n.text("Reboot the clock?"),
                 message:
                   "The clock restarts and its web interface disappears for a few seconds. Alarms and settings are kept.",
-                confirmLabel: "Reboot",
+                confirmLabel: l10n.text("Reboot"),
               })
             )
               try {
                 (await I("/reboot", { method: "POST" }),
                   U(
-                    "Reboot requested — the clock will return in a few seconds.",
+                    l10n.text("Reboot requested — the clock will return in a few seconds."),
                     "success",
                     6e3,
                   ),
@@ -3611,10 +3629,10 @@
           await (async function () {
             if (
               await ge({
-                title: "Factory reset?",
+                title: l10n.text("Factory reset?"),
                 message:
-                  "All settings, Wi-Fi credentials and alarms will be erased. The clock returns to AP setup mode with a new password.",
-                confirmLabel: "Erase and reset",
+                  l10n.text("All settings, Wi-Fi credentials and alarms will be erased. The clock returns to AP setup mode with a new password."),
+                confirmLabel: l10n.text("Erase and reset"),
                 danger: !0,
               })
             )
@@ -3639,7 +3657,7 @@
               var e = g('[data-action="clock-save"]');
               e &&
                 ((e.disabled = !0),
-                (e.innerHTML = '<span class="spinner"></span>Saving…'));
+                (e.innerHTML = l10n.markup('<span class="spinner"></span>Saving…')));
               var t = w.clock.draft,
                 a = {
                   clock_format: t.clock_format,
@@ -3665,7 +3683,7 @@
                   }),
                   (w.clock.dirty = !1),
                   B(w.clock.draft.theme),
-                  U("Clock settings saved to the device", "success"),
+                  U(l10n.text("Clock settings saved to the device"), "success"),
                   ue());
               } catch (e) {
                 ((w.clock.saving = !1),
@@ -3677,7 +3695,7 @@
                 ((w.clock.saving = !1),
                   e &&
                     e.isConnected &&
-                    ((e.disabled = !1), (e.textContent = "Save to clock")),
+                    ((e.disabled = !1), (e.textContent = l10n.text("Save to clock"))),
                   ue());
               }
             }
@@ -3733,7 +3751,7 @@
         case "chime-test":
           try {
             (await I("/chime/test", { method: "POST" }),
-              U("Six pips are playing on the clock", "success", 2600));
+              U(l10n.text("Six pips are playing on the clock"), "success", 2600));
           } catch (e) {}
           break;
         case "content-save":
@@ -3779,16 +3797,16 @@
             if (
               t &&
               (await ge({
-                title: "Delete alarm?",
+                title: l10n.text("Delete alarm?"),
                 message:
                   "“" +
-                  (t.label || "Alarm") +
+                  (t.label || l10n.text("Alarm")) +
                   "” at " +
                   x(t.hour) +
                   ":" +
                   x(t.minute) +
                   " will be removed from the clock. This cannot be undone.",
-                confirmLabel: "Delete",
+                confirmLabel: l10n.text("Delete"),
                 danger: !0,
               }))
             )
@@ -3797,7 +3815,7 @@
                   (w.alarms = w.alarms.filter(function (t) {
                     return Number(t.id) !== e;
                   })),
-                  U("Alarm deleted", "success"),
+                  U(l10n.text("Alarm deleted"), "success"),
                   "alarms" === w.route && ce());
               } catch (e) {}
           })(Number(t.getAttribute("data-id")));
@@ -3819,7 +3837,7 @@
                 ((w.scan = Array.isArray(e && e.networks) ? e.networks : []),
                   H(),
                   U(
-                    "Scan complete — " +
+                    l10n.text("Scan complete — ") +
                       w.scan.length +
                       " network" +
                       (1 === w.scan.length ? "" : "s") +
@@ -3857,7 +3875,7 @@
           r &&
             ((w.netPwVisible = "password" === r.type),
             (r.type = w.netPwVisible ? "text" : "password"),
-            (t.textContent = w.netPwVisible ? "Hide" : "Show"),
+            (t.textContent = w.netPwVisible ? l10n.text("Hide") : l10n.text("Show")),
             r.focus());
           break;
         case "wifi-disconnect":
@@ -3873,7 +3891,7 @@
             } catch (e) {
               ((w.netError = {
                 code: e.code || "wifi_disconnect_failed",
-                message: e.message || "Could not disconnect.",
+                message: e.message || l10n.text("Could not disconnect."),
               }),
                 "network" === w.route && ce());
             }
@@ -3883,15 +3901,38 @@
           try {
             (await K(!0),
               "network" === w.route && ce(),
-              U("Network status refreshed", "success", 2e3));
+              U(l10n.text("Network status refreshed"), "success", 2e3));
           } catch (e) {}
           break;
         case "net-error-dismiss":
           ((w.netError = null), ce());
           break;
+        case "save-language": {
+          const select = g("#interface-language");
+          if (!select || t.disabled) break;
+          t.disabled = true;
+          try {
+            const config = await I("/config", {
+              method: "PATCH", body: { lang: select.value }, silent: true,
+            });
+            w.config = config;
+            if (w.status) w.status.lang = config.lang;
+            l10n.set(config.lang, true);
+            authButton();
+            ce();
+            U(l10n.text("Language saved"), "success");
+          } catch (_) {
+            U(l10n.text("Could not save the language."), "error");
+          } finally {
+            t.disabled = false;
+          }
+          break;
+        }
         case "setup-lang":
           w.wiz &&
             ((w.wiz.lang = t.getAttribute("data-lang")),
+            l10n.set(w.wiz.lang),
+            authButton(),
             (w.wiz.error = ""),
             ce());
           break;
@@ -3915,7 +3956,7 @@
                   (w.scan = e.scan.slice()),
                   H(),
                   U(
-                    "Scan complete — " +
+                    l10n.text("Scan complete — ") +
                       e.scan.length +
                       " network" +
                       (1 === e.scan.length ? "" : "s") +
@@ -3924,7 +3965,7 @@
                     2600,
                   ));
               } catch (t) {
-                e.error = t.message || "The scan failed. Try again.";
+                e.error = t.message || l10n.text("The scan failed. Try again.");
               } finally {
                 ((e.scanning = !1), "setup" === w.route && ce());
               }
@@ -3972,7 +4013,7 @@
             i.classList.toggle("off", !t);
             var r = g("[data-alarm-state]", i);
             r &&
-              ((r.textContent = t ? "On" : "Off"),
+              ((r.textContent = t ? l10n.text("On") : l10n.text("Off")),
               r.classList.toggle("accent", t));
           }
           try {
@@ -3986,7 +4027,7 @@
               i.classList.toggle("off", !n);
               var c = g("[data-alarm-state]", i);
               c &&
-                ((c.textContent = n ? "On" : "Off"),
+                ((c.textContent = n ? l10n.text("On") : l10n.text("Off")),
                 c.classList.toggle("accent", n));
             }
           }
@@ -4078,6 +4119,8 @@
       B("crimson"));
     /* Every API call needs the admin password: ask for it once before the boot
      * burst so a slow typist does not race the per-request timeouts. */
+    l10n.staticPage(document.body);
+    authButton();
     await authGate();
     var e,
       n = await Promise.allSettled([
@@ -4093,6 +4136,9 @@
       "fulfilled" === n[3].status && (w.languages = n[3].value || null),
       "fulfilled" === n[4].status && (w.timezones = n[4].value || null),
       w.config && B(w.config.theme),
+      (w.config?.lang || w.status?.lang) &&
+        l10n.set(w.config?.lang || w.status?.lang, true),
+      authButton(),
       Z());
     var i = /\/setup\/?$/.test(location.pathname),
       r = ae();
@@ -4128,7 +4174,7 @@
     var t = g("#view");
     t &&
       (t.innerHTML =
-        '<div class="loading">Kukushka could not start. <button class="btn sm" id="boot-retry" type="button">Retry</button></div>');
+        l10n.markup('<div class="loading">Kukushka could not start. <button class="btn sm" id="boot-retry" type="button">Retry</button></div>'));
     var a = g("#boot-retry");
     (a &&
       a.addEventListener("click", function () {

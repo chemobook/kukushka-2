@@ -22,6 +22,7 @@ jobs:
 
       - name: Check web JavaScript
         run: |
+          node --check firmware/web/locale.js
           node --check firmware/web/app.js
           node --check tools/web_mock_server.mjs
 

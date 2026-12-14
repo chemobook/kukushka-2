@@ -745,10 +745,12 @@ esp_err_t kk_settings_set_lang(const char *code)
         return ESP_ERR_INVALID_ARG;
     }
     xSemaphoreTakeRecursive(s_mtx, portMAX_DELAY);
-    strlcpy(s_cfg.lang, code, sizeof(s_cfg.lang));
-    esp_err_t err = put_str_guarded("lang", s_cfg.lang);
+    esp_err_t err = put_str_guarded("lang", code);
     if (err == ESP_OK) {
         err = commit_guarded();
+    }
+    if (err == ESP_OK) {
+        strlcpy(s_cfg.lang, code, sizeof(s_cfg.lang));
     }
     xSemaphoreGiveRecursive(s_mtx);
     return err;

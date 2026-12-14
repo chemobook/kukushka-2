@@ -29,8 +29,6 @@
 
 static const char *TAG = "kk_ui";
 
-static const char *DEVICE_BRAND = "Кукушка 2.0";
-
 #define W 240
 #define H 135
 #define INSET 12
@@ -388,7 +386,7 @@ static void boot_build(void)
 {
     s_scr_boot = screen_new();
     const lv_font_t *brand_font = kk_fonts_brand33();
-    const char *brand = "Кукушка";
+    const char *brand = kk_i18n_get(KK_STR_BOOT_BRAND);
 
     lv_coord_t w1 = lv_txt_get_width(brand, (uint32_t)strlen(brand), brand_font, 0, LV_TEXT_FLAG_NONE);
     lv_coord_t w2 = lv_txt_get_width(" 2.0", 4, brand_font, 0, LV_TEXT_FLAG_NONE);
@@ -700,7 +698,8 @@ static void clock_build(void)
 {
     s_scr_clock = screen_new();
 
-    s_clock_brand = label_new(s_scr_clock, kk_fonts_ui16(), s_pal.text, DEVICE_BRAND);
+    s_clock_brand = label_new(s_scr_clock, kk_fonts_ui16(), s_pal.text, "");
+    lv_label_set_text_fmt(s_clock_brand, "%s 2.0", kk_i18n_get(KK_STR_BOOT_BRAND));
     lv_obj_set_pos(s_clock_brand, INSET, 3);
 
     s_clock_date = label_new(s_scr_clock, kk_fonts_ui16(), s_pal.muted, "");
@@ -1981,8 +1980,14 @@ void kk_ui_refresh(void)
     lv_obj_set_style_text_color(s_ring_label, s_pal.text, 0);
     lv_obj_set_style_text_color(s_ring_hint, s_pal.muted, 0);
 
-    const char *brand = "Кукушка";
+    const char *brand = kk_i18n_get(KK_STR_BOOT_BRAND);
     lv_label_set_text(s_boot_brand, brand);
+    lv_label_set_text_fmt(s_clock_brand, "%s 2.0", brand);
+    char boot_info[64];
+    fmt1(boot_info, sizeof(boot_info), kk_i18n_get(KK_STR_BOOT_FIRMWARE), "{version}", kk_version());
+    lv_label_set_text(s_boot_version, boot_info);
+    fmt1(boot_info, sizeof(boot_info), kk_i18n_get(KK_STR_BOOT_BUILD), "{date}", kk_build_date());
+    lv_label_set_text(s_boot_build, boot_info);
     lv_label_set_text(s_alarm_title, kk_i18n_get(KK_STR_ALARM_TITLE));
     lv_label_set_text(s_alarm_hint, kk_i18n_get(KK_STR_HINT_ALARM));
     lv_label_set_text(s_wx_title, kk_i18n_get(KK_STR_WEATHER_TITLE));
