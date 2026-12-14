@@ -1,0 +1,119 @@
+:root {
+  color-scheme: dark;
+  --ink: #f6f4ec;
+  --muted: #a9b6b5;
+  --bg: #121719;
+  --panel: #1a2225;
+  --line: #364245;
+  --accent: #f78e78;
+  --accent-ink: #201412;
+  --green: #95dfc3;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  scroll-behavior: smooth;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: inherit; }
+button { font: inherit; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+.wrap { width: min(1200px, calc(100% - 64px)); margin-inline: auto; }
+.skip { position: absolute; top: 0; left: 16px; z-index: 2; padding: 8px; background: var(--bg); transform: translateY(-120%); }
+.skip:focus { transform: translateY(0); }
+.header {
+  height: 76px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: inline-flex; gap: 10px; align-items: center; font-weight: 700; text-decoration: none; }
+.brand-icon {
+  width: 27px; height: 27px; display: grid; grid-template-columns: 1fr 1fr;
+  align-items: center; justify-items: center; border: 1px solid var(--line);
+  border-radius: 7px; padding: 4px;
+}
+.brand-icon i, .shot-top i, .signal { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.brand-icon i:nth-child(2), .brand-icon i:nth-child(3) { opacity: .38; }
+nav { display: flex; gap: 26px; align-items: center; }
+nav a, .footer a { color: var(--muted); font-size: 14px; text-decoration: none; }
+nav a:hover, .footer a:hover, .download:hover, .help a:hover { color: var(--ink); }
+.hero {
+  display: grid;
+  grid-template-columns: minmax(280px, .9fr) minmax(0, 1.1fr);
+  gap: clamp(28px, 6vw, 84px);
+  align-items: center;
+  padding-block: 76px 79px;
+}
+.meta, .shot-top, .firmware, figcaption {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  letter-spacing: .02em;
+}
+.meta { display: flex; gap: 9px; align-items: center; color: var(--green); margin: 0 0 24px; }
+.signal { background: var(--green); display: inline-block; width: 7px; height: 7px; }
+h1, h2, h3, p, figure { margin: 0; }
+.hero h1 { font-size: clamp(56px, 7vw, 111px); font-weight: 760; letter-spacing: -.09em; line-height: .90; }
+.hero h1 span { display: block; margin-top: 13px; color: var(--accent); }
+.hero-lead { max-width: 390px; margin: 33px 0 23px; font-size: clamp(17px, 1.7vw, 21px); line-height: 1.5; color: var(--muted); }
+.button { cursor: pointer; border: 0; display: inline-flex; align-items: center; justify-content: space-between; gap: 22px; padding: 12px 17px; min-height: 46px; border-radius: 7px; font-weight: 680; text-decoration: none; }
+.primary { background: var(--accent); color: var(--accent-ink); }
+.primary:hover { background: #ffa792; }
+.hero-note { margin-top: 14px; color: var(--muted); font-size: 13px; }
+.shot-frame, .gallery a { display: block; background: #0e1416; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.shot-top { display: flex; align-items: center; gap: 16px; padding: 11px 15px; color: var(--muted); border-bottom: 1px solid var(--line); }
+.shot-top > span:first-child { display: inline-flex; gap: 4px; }
+.shot-top i { background: #58686d; }
+.hero-shot img, .gallery img { width: 100%; height: auto; display: block; }
+figcaption { color: var(--muted); padding: 10px 0 0; }
+.install, .screens { border-top: 1px solid var(--line); padding-block: 45px 55px; scroll-margin-top: 16px; }
+.section-heading { margin-bottom: 24px; }
+h2 { font-size: clamp(28px, 4vw, 48px); letter-spacing: -.054em; font-weight: 740; }
+.section-heading p, .steps p, .help p { color: var(--muted); margin-top: 7px; line-height: 1.55; }
+.install-grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: 34px; }
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.steps li { display: grid; grid-template-columns: 39px 1fr; gap: 13px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.steps li:first-child { padding-top: 5px; }
+.steps li::before {
+  counter-increment: step; content: counter(step, decimal-leading-zero);
+  color: var(--green); padding-top: 4px; font-family: ui-monospace, monospace; font-size: 13px;
+}
+.steps h3 { font-size: 17px; font-weight: 670; }
+.steps p { font-size: 14px; margin-top: 4px; max-width: 460px; }
+.installer { background: var(--panel); border: 1px solid var(--line); padding: 24px; border-radius: 12px; }
+.firmware { display: flex; justify-content: space-between; color: var(--muted); }
+.firmware strong { color: var(--green); }
+.hardware { font-size: 18px; font-weight: 680; margin: 7px 0 17px; }
+.installer-actions .button { width: 100%; }
+.installer-actions esp-web-install-button { display: block; }
+esp-web-install-button:not(:defined) { display: none; }
+.installer-status { color: var(--muted); margin-bottom: 10px; font-size: 14px; }
+.preserve { color: var(--muted); font-size: 13px; margin-top: 13px; line-height: 1.5; }
+.download { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: var(--green); margin-top: 17px; text-underline-offset: 3px; }
+.help { margin-top: 23px; font-size: 14px; }
+.help summary { cursor: pointer; width: fit-content; font-weight: 600; }
+.help p { max-width: 780px; }
+.gallery-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.gallery-controls button { cursor: pointer; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 7px; padding: 8px 12px; }
+.gallery-controls button:hover { color: var(--ink); border-color: var(--muted); }
+.gallery-controls button[aria-pressed="true"] { color: var(--green); background: var(--panel); border-color: var(--green); }
+.gallery a { display: flex; justify-content: center; }
+.gallery img { object-fit: contain; max-height: min(78vh, 820px); }
+.footer { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; padding-block: 20px 28px; border-top: 1px solid var(--line); font-size: 14px; }
+.footer span { margin-right: auto; }
+@media (max-width: 830px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding-block: 45px; gap: 32px; }
+  .hero h1 span { display: inline; margin: 0 0 0 .14em; }
+  .hero h1 { font-size: clamp(44px, 9.4vw, 77px); }
+  .hero-lead { margin-top: 19px; }
+}
+@media (max-width: 600px) {
+  .wrap { width: calc(100% - 32px); }
+  .header { height: 61px; }
+  nav { gap: 12px; }
+  nav a { font-size: 12px; }
+  .install-grid { grid-template-columns: 1fr; gap: 17px; }
+  .footer span { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto; } }

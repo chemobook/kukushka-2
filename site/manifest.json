@@ -1,0 +1,16 @@
+{
+  "name": "Kukushka",
+  "version": "2.0.24",
+  "release_url": "https://github.com/chemobook/kukushka-2/releases/tag/v2.0.24",
+  "new_install_prompt_erase": true,
+  "new_install_improv_wait_time": 0,
+  "builds": [{
+    "chipFamily": "ESP32-S3",
+    "parts": [
+      {"path": "bootloader/bootloader.bin", "offset": 0},
+      {"path": "partition_table/partition-table.bin", "offset": 32768},
+      {"path": "kukushka.bin", "offset": 65536},
+      {"path": "ota_data_initial.bin", "offset": 8323072}
+    ]
+  }]
+}

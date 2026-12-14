@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Install Kukushka 2.0.24 on your M5Stack StickS3 over USB from your browser.">
+  <meta name="theme-color" content="#121719">
+  <title>Kukushka 2.0.24 — USB Firmware Installer</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header wrap">
+    <a class="brand" href="./"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Kukushka</a>
+    <nav aria-label="Main navigation">
+      <a href="#install">Install</a>
+      <a href="#screens">Screenshots</a>
+      <a href="https://github.com/chemobook/kukushka-2">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="meta"><span class="signal" aria-hidden="true"></span>M5Stack StickS3 firmware</p>
+        <h1 id="hero-title">Kukushka<span>2.0.24</span></h1>
+        <p class="hero-lead">A desk clock with RSS headlines, alarms and Telegram messages. Install it on your StickS3 over USB.</p>
+        <a class="button primary" href="#install">Install firmware <span aria-hidden="true">↓</span></a>
+        <p class="hero-note">English by default. Switch to Russian in settings.</p>
+      </div>
+      <figure class="hero-shot">
+        <div class="shot-frame">
+          <div class="shot-top"><span><i></i><i></i><i></i></span><span>Kukushka web interface</span></div>
+          <img src="./screens/clock-face.png" width="1360" height="1048" alt="English clock settings with a Red LED clock preview and six theme choices">
+        </div>
+        <figcaption>Clock face and display themes</figcaption>
+      </figure>
+    </section>
+
+    <section id="install" class="install wrap" aria-labelledby="install-title">
+      <div class="section-heading">
+        <h2 id="install-title">Install over USB</h2>
+        <p>Use Chrome or Edge on a computer and a USB-C data cable.</p>
+      </div>
+      <div class="install-grid">
+        <ol class="steps">
+          <li><div><h3>Connect the StickS3</h3><p>Plug it into your computer. Close any serial monitor that is using the port.</p></div></li>
+          <li><div><h3>Select the USB port</h3><p>Choose <strong>Connect &amp; install</strong>, select your StickS3 in the browser’s port picker, then choose <strong>Install Kukushka</strong>.</p></div></li>
+          <li><div><h3>Finish setup on the clock</h3><p>Keep USB connected until installation finishes. On a new installation, follow the Wi-Fi setup shown on the clock.</p></div></li>
+        </ol>
+        <div class="installer">
+          <div class="firmware"><span>Firmware</span><strong>2.0.24</strong></div>
+          <p class="hardware">For M5Stack StickS3 only</p>
+          <div class="installer-actions">
+            <esp-web-install-button manifest="./firmware/manifest.json">
+              <button type="button" slot="activate" class="button primary">Connect &amp; install <span aria-hidden="true">↗</span></button>
+              <p slot="unsupported" class="installer-status">Open this page in desktop Chrome or Edge to install over USB.</p>
+              <p slot="not-allowed" class="installer-status">Open the HTTPS version of this page to install over USB.</p>
+            </esp-web-install-button>
+            <p id="installer-status" class="installer-status" role="status">Loading USB installer…</p>
+            <noscript><p class="installer-status">Enable JavaScript to install from this page, or download the USB package below.</p></noscript>
+          </div>
+          <p class="preserve">Updating Kukushka? Leave <strong>Erase device</strong> unchecked to keep your settings.</p>
+          <a class="download" href="https://github.com/chemobook/kukushka-2/releases/download/v2.0.24/kukushka-2.0.24-sticks3-usb.zip">Download USB package <span aria-hidden="true">↘</span></a>
+        </div>
+      </div>
+      <details class="help">
+        <summary>Can’t see the StickS3 port?</summary>
+        <p>Try a USB-C data cable. With the StickS3 connected, hold its side power button until the green LED blinks, then release it and try again. <a href="https://docs.m5stack.com/en/core/StickS3">See the StickS3 download-mode guide</a>.</p>
+      </details>
+    </section>
+
+    <section id="screens" class="screens wrap" aria-labelledby="screens-title">
+      <div class="section-heading">
+        <h2 id="screens-title">Inside Kukushka</h2>
+        <p>English interface screenshots with demonstration data.</p>
+      </div>
+      <div class="gallery-controls" role="group" aria-label="Choose a screenshot">
+        <button type="button" aria-pressed="true" data-image="overview" data-caption="Overview and device screen">Overview</button>
+        <button type="button" aria-pressed="false" data-image="clock-face" data-caption="Clock face and display themes">Clock face</button>
+        <button type="button" aria-pressed="false" data-image="feeds" data-caption="RSS feeds and ticker settings">Feeds</button>
+        <button type="button" aria-pressed="false" data-image="alarms" data-caption="Alarm schedules">Alarms</button>
+        <button type="button" aria-pressed="false" data-image="telegram" data-caption="Telegram message settings">Telegram</button>
+        <button type="button" aria-pressed="false" data-image="language-settings" data-caption="Language settings">Language</button>
+        <button type="button" aria-pressed="false" data-image="first-run-mobile" data-caption="First-run setup on a phone">Setup</button>
+      </div>
+      <figure class="gallery">
+        <a id="screenshot-link" href="./screens/overview.png" aria-label="Open the full-size screenshot">
+          <img id="screenshot" src="./screens/overview.png" alt="Overview and device screen" loading="lazy">
+        </a>
+        <figcaption id="screenshot-caption" aria-live="polite">Overview and device screen</figcaption>
+      </figure>
+    </section>
+  </main>
+  <footer class="wrap footer">
+    <span>Kukushka 2.0.24</span>
+    <a href="https://github.com/chemobook/kukushka-2/releases/tag/v2.0.24">Release notes</a>
+    <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>
+  </footer>
+</body>
+</html>
