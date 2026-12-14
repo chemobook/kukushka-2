@@ -13,10 +13,10 @@ Kukushka is desk-clock firmware for the **M5Stack StickS3**. It shows the time, 
 ## Getting started
 
 1. Open the [USB installer](https://chemobook.github.io/kukushka-2/) in desktop Chrome or Edge. Connect your StickS3 with a USB-C data cable and follow the installation prompts.
-2. Use the network name, password or QR code shown on the clock to join its setup Wi-Fi. Open `http://192.168.4.1`. The clock shows the admin password on a separate setup page.
+2. Use the network name, password or QR code shown on the clock to join its setup Wi-Fi. Open `http://192.168.4.1`. The clock shows the admin password on its Setup screen: from the time screen, hold the side button to open Setup, then press the front button to move to the password page.
 3. Choose your home Wi-Fi and time zone. After setup, open `http://kukushka.local` or the IP address shown on the clock.
 
-The clock and web interface start in English. Choose **System → Language settings → Русский** to switch both to Russian.
+The clock and web interface start in English. In the web interface, choose **System → Language settings → Русский** to switch both to Russian.
 
 ## Features
 
