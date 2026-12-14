@@ -1,60 +1,53 @@
-# Участие в проекте
+# Contributing
 
-## Ветки и коммиты
+## Branches and commits
 
-- `main` — рабочая ветка, CI должен быть зелёным.
-- Коммит: короткое императивное сообщение (`add alarm snooze`, `fix panel gap`).
-- Один коммит — одна логическая правка; сгенерированные шрифты и каталоги
-  строк коммитятся вместе с источником.
+- Keep `main` buildable and its CI checks passing.
+- Use short, imperative commit messages, such as `add alarm snooze` or `fix panel gap`.
+- Make one logical change per commit. Commit generated fonts and translation tables with their sources.
 
-## Локальная сборка
+## Local build
 
-```bash
-source tools/idf-env.sh          # ESP-IDF 5.5.x
-cd firmware
-idf.py set-target esp32s3        # один раз
-idf.py build
-idf.py -p /dev/tty.usbmodem* flash monitor
+Run these commands from the repository root. Replace `/dev/ttyACM0` with your StickS3 serial port.
+
+```sh
+source tools/idf-env.sh
+idf.py -C firmware set-target esp32s3
+idf.py -C firmware build
+idf.py -C firmware -p /dev/ttyACM0 flash monitor
 ```
 
-Если IDF установлен в нестандартном месте — задайте `IDF_PATH` или
-поправьте `tools/idf-env.sh`.
+For a custom ESP-IDF installation, set `IDF_PATH` before sourcing the environment script.
 
-## Тесты
+## Tests
 
-```bash
+```sh
 cmake -S tests/host -B build/host
 cmake --build build/host
-./build/host/kk_tests
-./build/host/kk_content_backoff_tests
-./build/host/kk_cache_policy_tests
+ctest --test-dir build/host --output-on-failure
 
 python3 tools/gen_i18n.py
 python3 tools/validate_i18n.py
 ```
 
-## Правила кода
+## Code conventions
 
-- Строки UI — только через `kk_i18n_get()`; хардкод запрещён.
-- Версия прошивки — `kk_version()`, не литерал.
-- Секреты — только NVS, никогда в git и логах.
-- LVGL трогаем только под `kk_display_lock()`.
-- Новый сервис — отдельный компонент в `firmware/components/`; `main`
-  только связывает сервисы.
-- Не включать wake word, тень/glow цифр, MTProto и чтение Telegram-каналов.
+- Use `kk_i18n_get()` for on-device interface text and the web locale catalog for web interface text.
+- Read the firmware version through `kk_version()`.
+- Store credentials in NVS. Keep them out of source control, logs and screenshots.
+- Hold `kk_display_lock()` when using LVGL outside its display task.
+- Add services as components under `firmware/components/`. Keep service wiring in `firmware/main/`.
+- Keep wake-word detection, digit glow, MTProto and Telegram channel reading outside the current firmware scope.
 
-## Шрифты
+## Fonts
 
-```bash
-tools/fetch_fonts.sh   # Noto Sans SC, если его нет
-./tools/gen_fonts.sh   # пересобрать 4bpp шрифты
+```sh
+tools/fetch_fonts.sh  # Fetch Noto Sans SC if needed.
+./tools/gen_fonts.sh
 ```
 
-Сгенерированные `.c` коммитятся: сборка не должна зависеть от node и сети.
+Commit the generated C sources so building the firmware does not require the font-generation tools or network access for fonts.
 
-## Документация
+## Documentation
 
-Изменение поведения = изменение docs. Срез 1 описан в
-[docs/PLAN_SLICE_1.md](docs/PLAN_SLICE_1.md), API — в
-[docs/API_WEB.md](docs/API_WEB.md), архитектура — в
-[docs/adr/ADR-0001-architecture.md](docs/adr/ADR-0001-architecture.md).
+Update the documentation when behavior changes. See the [first implementation plan](docs/PLAN_SLICE_1.md), [web API reference](docs/API_WEB.md) and [architecture decision](docs/adr/ADR-0001-architecture.md).

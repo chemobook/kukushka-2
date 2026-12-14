@@ -1,158 +1,64 @@
-# Кукушка 2.0
+# Kukushka 2.0
 
-Настольные часы, RSS-ридер, погода, курсы валют и будильники для M5Stack StickS3. Веб-панель работает локально и показывает снимок реального экрана часов по кнопке Refresh. Голосовые функции описаны в планах проекта.
+Kukushka is desk-clock firmware for the **M5Stack StickS3**. It shows the time, alarms, RSS headlines, weather, exchange rates and Telegram messages. The clock serves its own settings page over Wi-Fi.
 
-Репозиторий на GitHub: [chemobook/kukushka-2](https://github.com/chemobook/kukushka-2).
+**[Install firmware 2.0.24 over USB](https://chemobook.github.io/kukushka-2/)** · [Release downloads](https://github.com/chemobook/kukushka-2/releases/latest) · [Screenshots](docs/assets/en/)
 
-## Быстрый старт
+![Clock face in English on the M5Stack StickS3](docs/assets/en/device-clock.png)
 
-[Установить прошивку 2.0.24 по USB из браузера](https://chemobook.github.io/kukushka-2/) на M5Stack StickS3. Для установки нужны Chrome или Edge на компьютере и кабель USB-C с передачей данных.
+*Captured on a StickS3 running Kukushka 2.0.24. See the [full device gallery](docs/assets/en/).*
 
-```bash
-# Активируйте установленный ESP-IDF v5.5.6 через его export.sh.
-# tools/idf-env.sh умеет находить локальную установку в ~/esp.
+## Getting started
+
+1. Open the [USB installer](https://chemobook.github.io/kukushka-2/) in desktop Chrome or Edge. Connect your StickS3 with a USB-C data cable and follow the installation prompts.
+2. Use the network name, password or QR code shown on the clock to join its setup Wi-Fi. Open `http://192.168.4.1`. The clock shows the admin password on a separate setup page.
+3. Choose your home Wi-Fi and time zone. After setup, open `http://kukushka.local` or the IP address shown on the clock.
+
+The clock and web interface start in English. Choose **System → Language settings → Русский** to switch both to Russian.
+
+## Features
+
+| Feature | What you can configure |
+| --- | --- |
+| Clock | Six display themes, four typefaces, 12/24-hour time, date, optional seconds and battery status. |
+| Alarms | Up to 16 alarms with one-time and recurring schedules, labels and snooze. An optional hourly signal plays six pips. |
+| RSS/Atom | Edit and enable feeds by language, filter headlines, and adjust ticker speed, repeats and pauses. The ticker shows up to 30 new headlines in a rolling 24-hour window. |
+| Weather and rates | Current conditions, a three-day forecast, currency rates and selected cryptocurrency pairs. |
+| Telegram | Connect your own bot and choose allowed senders, message speed, repeats, text size, colors, sound and quiet hours. Messages scroll across the clock, then the regular display returns. |
+| Local setup | Wi-Fi setup by QR code, password-protected web settings, on-demand display snapshots and a display calibration page at `/display`. |
+
+The side button cycles through the device screens. The front button advances pages on screens such as setup and rates. After one minute without input, the device returns to the clock.
+
+## Build and test
+
+Use ESP-IDF **5.5.6**. Activate it with its `export.sh`, or use `source tools/idf-env.sh` with a supported local installation. Replace `/dev/ttyACM0` with your StickS3 serial port.
+
+```sh
 idf.py -C firmware build
-idf.py -C firmware -p /dev/cu.usbmodem101 flash monitor
+idf.py -C firmware -p /dev/ttyACM0 flash monitor
 ```
 
-Подставьте последовательный порт вашего устройства. В Linux он обычно называется
-`/dev/ttyACM0`. Команда `flash` сохраняет данные в NVS, если используется текущая
-таблица разделов.
+To flash from the release USB archive, extract it and run this command from its directory:
 
-При первом запуске часы открывают **Настройку** с именем сети `Kukushka-XXXX`, её паролем и QR-кодом для подключения. Откройте `http://192.168.4.1` или перелистните к QR-коду веб-панели. Пароль администратора находится на отдельной странице. В домашней сети экран показывает адрес, выданный роутером.
-
-Тесты и каталоги строк:
-
-```bash
-cmake -S tests/host -B build/host && cmake --build build/host && ./build/host/kk_tests
-python3 tools/gen_i18n.py && python3 tools/validate_i18n.py
+```sh
+esptool.py --chip esp32s3 --port /dev/ttyACM0 write_flash @flash_args
 ```
 
-Сборка проверяется на ESP-IDF 5.5.6. Сгенерированные шрифты и веб-ресурсы входят в репозиторий.
-
-Сборка GitHub Actions публикует архив `kukushka-firmware` с загрузчиком, таблицей
-разделов, приложением и файлом адресов `flash_args`. Для установки из архива
-распакуйте его и выполните из его корня:
-
-```bash
-python -m esptool --chip esp32s3 -p /dev/cu.usbmodem101 write_flash @flash_args
+```sh
+cmake -S tests/host -B build/host
+cmake --build build/host
+ctest --test-dir build/host --output-on-failure
+python3 tools/gen_i18n.py
+python3 tools/validate_i18n.py
 ```
 
-## Что уже работает
+## Project layout
 
-| Блок | Реализовано |
-|---|---|
-| Экран | ST7789P3 240×135 landscape, PM1 power, PWM-подсветка |
-| Boot | `Кукушка 2.0`, версия из сборки, линия по ширине текста, 2 с |
-| Часы | Четыре гарнитуры, 12/24 ч, дата, секунды и процент заряда в индикаторе батареи |
-| Время | SNTP, POSIX TZ, 16 часовых поясов, снимок epoch в NVS (не чаще раза в 6 ч) |
-| Сеть | SoftAP `Kukushka-XXXX` (WPA2), STA, scan, reconnect с backoff 5→30 с, возврат AP после потери роутера, mDNS `kukushka.local`, captive DNS |
-| Веб | мастер первого запуска, статус, снимок экрана 240×135 по кнопке, типографика, **Content**, **Feeds**, будильники, **Telegram**, сеть, система |
-| Безопасность | API закрыт по умолчанию: HTTP Basic с паролем администратора (генерируется при первом запуске и показан на экране), AP-режим тоже требует входа, секреты не отдаются анонимно |
-| Контент | RSS/Atom (пять лент на язык), погода Open-Meteo + 3 дня, валюты Open ExchangeRate API и криптовалюты CoinGecko, фильтры, кэш в NVS с backoff при сбоях |
-| Бегущая строка | До 30 новых заголовков за скользящие 24 часа. Каждый проходит по нижней строке сначала быстро, затем медленно. Между заголовками часы занимают весь экран |
-| Шрифты часов | Barlow Condensed, PT Sans Narrow, PT Sans, Roboto Condensed |
-| Калибровка экрана | страница `/display`: ориентация, инверсия, BGR, порядок байт, сдвиг окна |
-| Будильники | до 16, дни недели, метки, вкл/выкл, snooze, одноразовые, NVS |
-| Звук | ES8311 + I2S, тон будильника с нарастанием громкости |
-| Ежечасный Сигнал | шесть пипов BBC на `:00`, вкл/выкл и тест в вебе, отдельная громкость, NVS |
-| Telegram | свой бот по токену, long polling на часах, сообщение бегущей строкой, очередь 10, до 10 разрешённых пользователей, мигающий значок, цвета и звук в вебе |
-| Языки | en (default), ru, de, zh-Hans, es, fil; CJK-подмножество шрифта |
-| Тесты | host-проверки (будильник и snooze, backoff контента, политика кэша NVS, сигнал, RSS/Atom, WMO); валидация 6 каталогов; CI |
+- [`firmware/`](firmware/) — ESP-IDF firmware, LVGL screens, fonts, translation catalogs and the embedded web interface.
+- [`site/`](site/) — GitHub Pages USB installer.
+- [`tests/host/`](tests/host/) — native logic tests.
+- [`docs/`](docs/) — API reference, architecture decisions and hardware verification notes. Some development notes are in Russian.
 
-## Экран и веб-панель
+## License
 
-Боковая кнопка переключает часы, будильники, погоду, валюты и экран подключения. На экране «Настройка» передняя кнопка листает страницы: QR для входа в веб-панель, пароль администратора и QR для Wi‑Fi в режиме точки доступа. Через минуту без нажатий часы возвращаются к циферблату.
-На экране валют крупные коды пары слева, курс справа с тремя знаками после запятой. Передняя кнопка переключает пары. Списки RSS-лент, ключевые слова,
-стоп-слова, язык новостей, число проходов, скорости и пауза бегущей строки настраиваются в браузере в разделе **Feeds**. Погода и валюты настраиваются в разделе **Content**.
-
-![Экран часов StickS3](docs/assets/sticks3-clock.png)
-
-Кадр 240 × 135 с StickS3 через `/api/v1/screen`, увеличенный в три раза.
-
-![Часы с бегущей строкой StickS3](docs/assets/sticks3-ticker.png)
-
-![Экран погоды StickS3](docs/assets/sticks3-weather.png)
-
-![Экран курсов StickS3](docs/assets/sticks3-rates.png)
-
-Когда боту пишет разрешённый пользователь, в верхней строке появляется «СООБЩЕНИЕ ОТ: имя»
-(крупным шрифтом, значки на время убираются), текст проезжает по цветному полю в области
-часов, а в нижней полосе показывается время. По умолчанию сообщение проходит один раз
-в быстром темпе. После прокрутки часы возвращаются, а значок Telegram слева от будильника мигает, пока есть
-непросмотренные сообщения. Передняя кнопка перелистывает до 10 сохранённых сообщений
-(просмотренные удаляются), удержание 3 секунды очищает очередь.
-
-В разделе **Telegram** задаются токен (с кнопкой **Clear saved token**), до 10 разрешённых
-пользователей, число проходов и скорость, размер и цвета текста сообщения, а также звук:
-мелодия (Telegram / Gentle / Ping), громкость, тихие часы или полное отключение. Уведомление —
-простые тоны с заданной частотой, без кодечных эффектов, поэтому не хрипит.
-
-![Веб-панель часов](docs/assets/sticks3-web.png)
-
-## Структура репозитория
-
-```
-.
-├── firmware/                  ESP-IDF проект
-│   ├── main/                  app_main, порядок запуска сервисов
-│   ├── components/
-│   │   ├── kk_board/          пины StickS3, PM1, ST7789P3, подсветка, кнопки
-│   │   ├── kk_display/        порт LVGL, flush, lock, shadow-фреймбуфер
-│   │   ├── kk_settings/       NVS-настройки
-│   │   ├── kk_i18n/           каталог строк + сгенерированные таблицы
-│   │   ├── kk_fonts/          сгенерированные 4bpp шрифты
-│   │   ├── kk_clock/          время, TZ, SNTP, форматирование
-│   │   ├── kk_alarm/          модель, расписание, snooze
-│   │   ├── kk_net/            AP/STA, scan, mDNS, captive DNS
-│   │   ├── kk_web/            HTTP, REST API, встроенная статика
-│   │   ├── kk_ui/             boot, clock, alarms, setup, ring overlay
-│   │   ├── kk_audio/          ES8311/I2S, тон будильника
-│   │   └── kk_version/        версия и дата сборки
-│   ├── web/                   SPA (встраивается через target_add_binary_data)
-│   ├── i18n/                  JSON-каталоги строк (источник правды)
-│   └── fonts/                 TTF (OFL) + сгенерированные шрифты
-├── docs/                      ТЗ, планы, API, ADR, отчёт
-├── mockups/                   эскизы 240×135
-├── tests/host/                нативные тесты логики
-├── tools/                     gen_fonts.sh, gen_i18n.py, mock-сервер, превью
-└── .github/workflows/ci.yml   сборка + тесты
-```
-
-## Документы
-
-- [План среза 1](docs/PLAN_SLICE_1.md) — работы, решения, отклонения.
-- [Отчёт среза 1](docs/SLICE-1-REPORT.md) — что проверено и что осталось.
-- [План среза 2](docs/PLAN_SLICE_2.md) — RSS, погода, курсы, тикер.
-- [Отчёт среза 2](docs/SLICE-2-REPORT.md) — источники, проверки, ограничения.
-- [Калибровка экрана](docs/API_WEB.md) — `/api/v1/display` и страница `/display`.
-- [API веб-интерфейса](docs/API_WEB.md) — REST v1 и авторизация.
-- [ADR-0002](docs/adr/ADR-0002-reliability-and-security.md) — безопасность и надёжность после аудита.
-- [Чек-лист проверки на железе](docs/QA-CHECKLIST.md) — что проверить после прошивки.
-- [Ежечасный Сигнал](docs/HOURLY_CHIME.md) — каталог «писков» и превью для выбора.
-- [ADR-0001](docs/adr/ADR-0001-architecture.md) — почему ESP-IDF 5.5 + LVGL 8.3.
-- [Сводное ТЗ](docs/PRODUCT_REQUIREMENTS.md) — требования и ID.
-- [Карта функций](docs/FEATURE_MAP.md) — полный состав.
-- [Handoff](docs/HANDOFF.md) — точка входа для новой сессии.
-- [Бэклог](docs/TASK_BACKLOG.md) — задачи M0–M10.
-- [Типографика](docs/TYPOGRAPHY.md), [локализация](docs/LOCALIZATION.md).
-- [XiaoZhi](docs/XIAOZHI_INTEGRATION.md), [Telegram](docs/TELEGRAM_DIRECT_MODE.md), [BYOB](docs/BYOB_SETUP.md).
-
-## Эскизы
-
-- [Все экраны StickS3](mockups/01-screens.png) — 9 состояний.
-- [Веб-интерфейс, desktop](mockups/02-web-desktop.png), [mobile](mockups/03-web-mobile.png).
-- [Гладкие цифры](mockups/06-smooth-type.png), [веб: типографика](mockups/07-web-typography.png).
-- [Boot](mockups/08-boot.png), [QR/привязка](mockups/09-pairing.png).
-
-## Ограничения среза
-
-- Wake word не используется — только PTT (в срезе 1 голосового цикла ещё нет).
-- Telegram — только личка и `/say`, позже; MTProto и чтение каналов не входят.
-- Оплаты нет.
-- TODO следующего этапа: TTS и озвучивание времени, тихие часы для сигнала,
-  Telegram `/say`, XiaoZhi как voice/MCP-модуль, OTA, QR на экране.
-
-## Лицензия
-
-MIT — см. [LICENSE](LICENSE). Шрифты — SIL OFL 1.1, см. `firmware/fonts/src/OFL-*.txt`.
+The project is [MIT-licensed](LICENSE). Bundled fonts are distributed under the SIL Open Font License. See the license files in [`firmware/fonts/src/`](firmware/fonts/src/).

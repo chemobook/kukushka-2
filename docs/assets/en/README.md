@@ -1,13 +1,11 @@
-# Kukushka 2.0 web interface
+# Kukushka 2.0.24 screenshots
 
-These English screenshots use demonstration data. The device preview is rendered by the web test stand.
+These frames were captured from the display framebuffer of a physical M5Stack StickS3 running Kukushka 2.0.24 in English. Each 240 × 135 frame is shown at 4× scale.
 
-| Screen | Screenshot |
+| Clock | Alarms |
 | --- | --- |
-| Overview | [Overview](overview.png) |
-| Clock face and themes | [Clock face](clock-face.png) |
-| RSS feeds | [Feeds](feeds.png) |
-| Alarms | [Alarms](alarms.png) |
-| Telegram | [Telegram](telegram.png) |
-| Language settings | [Language settings](language-settings.png) |
-| First-run setup on mobile | [First-run setup](first-run-mobile.png) |
+| ![Clock with the date in English](device-clock.png) | ![Alarm list showing No Alarms](device-alarms.png) |
+
+| Weather | Exchange rates |
+| --- | --- |
+| ![Current weather and three-day forecast](device-weather.png) | ![USD to EUR exchange rate](device-rates.png) |
