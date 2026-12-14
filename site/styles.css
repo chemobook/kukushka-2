@@ -98,7 +98,9 @@ esp-web-install-button:not(:defined) { display: none; }
 .gallery-controls button { cursor: pointer; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 7px; padding: 8px 12px; }
 .gallery-controls button:hover { color: var(--ink); border-color: var(--muted); }
 .gallery-controls button[aria-pressed="true"] { color: var(--green); background: var(--panel); border-color: var(--green); }
-.gallery a { display: flex; justify-content: center; }
+.gallery > a { display: flex; justify-content: center; }
+.gallery-caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; }
+.gallery-caption a { color: var(--green); text-underline-offset: 3px; }
 .gallery img { object-fit: contain; max-height: min(78vh, 820px); }
 .footer { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; padding-block: 20px 28px; border-top: 1px solid var(--line); font-size: 14px; }
 .footer span { margin-right: auto; }

@@ -30,10 +30,10 @@
       </div>
       <figure class="hero-shot">
         <div class="shot-frame">
-          <div class="shot-top"><span><i></i><i></i><i></i></span><span>StickS3 display capture</span></div>
-          <img src="./screens/device-clock.png" width="960" height="540" alt="Kukushka clock face and date in English on the StickS3">
+          <div class="shot-top"><span><i></i><i></i><i></i></span><span>Kukushka web interface</span></div>
+          <img src="./screens/web-display.png" width="2720" height="2096" alt="English clock display settings, six theme options and a live StickS3 screen snapshot">
         </div>
-        <figcaption>Kukushka 2.0.24 running on the StickS3</figcaption>
+        <figcaption>Display settings served by a StickS3 running 2.0.24</figcaption>
       </figure>
     </section>
 
@@ -73,19 +73,25 @@
     <section id="screens" class="screens wrap" aria-labelledby="screens-title">
       <div class="section-heading">
         <h2 id="screens-title">Inside Kukushka</h2>
-        <p>Captured directly from a StickS3 running Kukushka 2.0.24 in English.</p>
+        <p>English web interface and display captures from a StickS3 running Kukushka 2.0.24. Personal data has been omitted.</p>
       </div>
       <div class="gallery-controls" role="group" aria-label="Choose a screenshot">
-        <button type="button" aria-pressed="true" data-image="device-clock" data-caption="Clock and date">Clock</button>
+        <button type="button" aria-pressed="true" data-image="web-display" data-caption="Display settings and live clock preview">Display settings</button>
+        <button type="button" aria-pressed="false" data-image="web-feeds" data-caption="Feeds and news ticker settings">Feeds</button>
+        <button type="button" aria-pressed="false" data-image="web-telegram" data-caption="Telegram settings">Telegram</button>
+        <button type="button" aria-pressed="false" data-image="device-clock" data-caption="Clock and date">Clock</button>
         <button type="button" aria-pressed="false" data-image="device-alarms" data-caption="Alarm list">Alarms</button>
         <button type="button" aria-pressed="false" data-image="device-weather" data-caption="Current weather and three-day forecast">Weather</button>
         <button type="button" aria-pressed="false" data-image="device-rates" data-caption="USD to EUR exchange rate">Exchange rates</button>
       </div>
       <figure class="gallery">
-        <a id="screenshot-link" href="./screens/device-clock.png" aria-label="Open the full-size screenshot">
-          <img id="screenshot" src="./screens/device-clock.png" alt="Clock and date" width="960" height="540" loading="lazy">
+        <a id="screenshot-link" href="./screens/web-display.png" aria-label="Open the full-resolution screenshot">
+          <img id="screenshot" src="./screens/web-display.png" alt="Display settings and live clock preview" width="2720" height="2096" loading="lazy">
         </a>
-        <figcaption id="screenshot-caption" aria-live="polite">Clock and date</figcaption>
+        <figcaption class="gallery-caption">
+          <span id="screenshot-caption" aria-live="polite">Display settings and live clock preview</span>
+          <a id="screenshot-original" href="./screens/web-display.png">Open full-resolution PNG <span aria-hidden="true">↗</span></a>
+        </figcaption>
       </figure>
     </section>
   </main>

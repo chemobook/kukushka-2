@@ -1,6 +1,18 @@
 # Kukushka 2.0.24 screenshots
 
-These frames were captured from the display framebuffer of a physical M5Stack StickS3 running Kukushka 2.0.24 in English. Each 240 × 135 frame is shown at 4× scale.
+All captures are from a physical M5Stack StickS3 running Kukushka 2.0.24 in English.
+
+## Web interface
+
+The clock served these pages directly. Only public preset feed URLs are shown. Account identifiers, message contents, tokens and private feed settings are omitted. The original PNGs are 2720 pixels wide.
+
+- [Display settings and live clock preview](web-display.png)
+- [Feeds and news ticker settings](web-feeds.png)
+- [Telegram settings](web-telegram.png)
+
+## Device display
+
+Each 240 × 135 framebuffer capture is shown at 4× scale.
 
 | Clock | Alarms |
 | --- | --- |

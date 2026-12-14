@@ -8,6 +8,8 @@ Kukushka is desk-clock firmware for the **M5Stack StickS3**. It shows the time, 
 
 *Captured on a StickS3 running Kukushka 2.0.24. See the [full device gallery](docs/assets/en/).*
 
+**Web interface:** [Display settings](docs/assets/en/web-display.png) · [Feeds](docs/assets/en/web-feeds.png) · [Telegram](docs/assets/en/web-telegram.png)
+
 ## Getting started
 
 1. Open the [USB installer](https://chemobook.github.io/kukushka-2/) in desktop Chrome or Edge. Connect your StickS3 with a USB-C data cable and follow the installation prompts.
