@@ -54,7 +54,7 @@ nav a:hover, .footer a:hover, .download:hover, .help a:hover { color: var(--ink)
 .meta { display: flex; gap: 9px; align-items: center; color: var(--green); margin: 0 0 24px; }
 .signal { background: var(--green); display: inline-block; width: 7px; height: 7px; }
 h1, h2, h3, p, figure { margin: 0; }
-.hero h1 { font-size: clamp(56px, 7vw, 111px); font-weight: 760; letter-spacing: -.09em; line-height: .90; }
+.hero h1 { font-size: clamp(56px, 7vw, 111px); font-weight: 760; letter-spacing: -.057em; line-height: .93; }
 .hero h1 span { display: block; margin-top: 13px; color: var(--accent); }
 .hero-lead { max-width: 390px; margin: 33px 0 23px; font-size: clamp(17px, 1.7vw, 21px); line-height: 1.5; color: var(--muted); }
 .button { cursor: pointer; border: 0; display: inline-flex; align-items: center; justify-content: space-between; gap: 22px; padding: 12px 17px; min-height: 46px; border-radius: 7px; font-weight: 680; text-decoration: none; }
@@ -69,7 +69,7 @@ h1, h2, h3, p, figure { margin: 0; }
 figcaption { color: var(--muted); padding: 10px 0 0; }
 .install, .screens { border-top: 1px solid var(--line); padding-block: 45px 55px; scroll-margin-top: 16px; }
 .section-heading { margin-bottom: 24px; }
-h2 { font-size: clamp(28px, 4vw, 48px); letter-spacing: -.054em; font-weight: 740; }
+h2 { font-size: clamp(28px, 4vw, 48px); letter-spacing: -.042em; font-weight: 740; }
 .section-heading p, .steps p, .help p { color: var(--muted); margin-top: 7px; line-height: 1.55; }
 .install-grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: 34px; }
 .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
@@ -115,5 +115,8 @@ esp-web-install-button:not(:defined) { display: none; }
   nav a { font-size: 12px; }
   .install-grid { grid-template-columns: 1fr; gap: 17px; }
   .footer span { flex-basis: 100%; }
+}
+@media (max-width: 360px) {
+  .hero h1 span { display: block; margin: 7px 0 0; }
 }
 @media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto; } }
