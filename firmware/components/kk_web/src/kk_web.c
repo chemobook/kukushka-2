@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <ctype.h>
 #include <string.h>
 #include <strings.h>
 
@@ -205,6 +206,22 @@ static bool parse_basic_auth(httpd_req_t *req, char *pass, size_t pass_size)
     return true;
 }
 
+/* True for a password made by make_ap_password(): exactly 8 characters from
+ * an upper-case alphabet without 0, 1, I and O. */
+static bool generated_password(const char *s)
+{
+    static const char alphabet[] = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+    if (strlen(s) != 8) {
+        return false;
+    }
+    for (const char *p = s; *p; p++) {
+        if (!strchr(alphabet, *p)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 /* Never writes a response; used where an anonymous bootstrap reply is allowed. */
 static bool credentials_match(httpd_req_t *req)
 {
@@ -217,7 +234,20 @@ static bool credentials_match(httpd_req_t *req)
     if (!parse_basic_auth(req, pass, sizeof(pass))) {
         return false;
     }
-    return secret_equal(pass, cfg.admin_pass);
+    if (secret_equal(pass, cfg.admin_pass)) {
+        return true;
+    }
+    /* Generated passwords are 8 upper-case letters and digits. Phones often
+     * type the first letter in upper case and the rest in lower case, so
+     * accept any letter case for them. A password the owner chose stays
+     * case-sensitive. */
+    if (generated_password(cfg.admin_pass)) {
+        for (char *p = pass; *p; p++) {
+            *p = (char)toupper((unsigned char)*p);
+        }
+        return secret_equal(pass, cfg.admin_pass);
+    }
+    return false;
 }
 
 static void send_unauthorized(httpd_req_t *req)
