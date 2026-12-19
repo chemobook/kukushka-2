@@ -18,3 +18,12 @@ out/
 
 # Noto Sans SC is 10 MB; fetch it with tools/fetch_fonts.sh instead of committing
 firmware/fonts/src/NotoSansSC-Regular.ttf
+
+# local secrets: never commit Wi-Fi passwords, bot tokens or keys
+.env
+.env.*
+*.pem
+*.key
+secrets*.h
+secrets*.json
+tools/sim/lvgl/

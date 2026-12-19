@@ -16,6 +16,7 @@
 
 #include "kk_alarm.h"
 #include "kk_alarm_logic.h"
+#include "kk_board.h"
 #include "kk_clock.h"
 #include "kk_content.h"
 #include "kk_display.h"
@@ -33,7 +34,7 @@ static const char *TAG = "kk_ui";
 #define H 135
 #define INSET 12
 #define STATUS_H 23
-#define TICKER_H 40
+#define TICKER_H 30
 #define TG_BAND_H (H - STATUS_H - TICKER_H)
 #define TG_BAND_INSET 1
 #define TICKER_SIDE_MARGIN 8
@@ -56,6 +57,11 @@ static const char *TAG = "kk_ui";
 #define TG_TEXT 0xFFE45C
 #define TG_MANUAL_MS 30000
 #define MENU_IDLE_MS 60000u
+/* Battery saver: on battery power the screen goes dark after this long without
+ * a button press. Any button, an alarm, a Telegram message, a settings save
+ * or plugging in USB wakes it. On USB power the screen stays on. */
+#define SCREEN_OFF_MS 60000u
+#define POWER_SAMPLE_MS 5000u
 #define TG_STORE 10
 #define TG_SENDER_MAX 33
 #define TG_TEXT_MAX 256
@@ -77,6 +83,13 @@ typedef struct {
 static palette_t s_pal;
 static bool s_light_theme;
 static atomic_bool s_refresh_pending;
+static bool s_dark;
+static bool s_on_battery;
+static uint32_t s_last_input;
+static uint32_t s_power_sample;
+static bool s_power_sampled;
+/* A long press that woke the screen must not go on to fire its 3 s action. */
+static bool s_swallow_hold[KK_BTN_COUNT];
 static kk_ui_screen_t s_screen = KK_UI_CLOCK;
 static uint32_t s_menu_activity;
 
@@ -172,6 +185,7 @@ typedef struct {
 
 static QueueHandle_t s_buttons;
 static void handle_button(kk_button_id_t id, kk_button_event_t event);
+static void screen_wake(void);
 
 /* --- helpers ------------------------------------------------------------- */
 
@@ -187,15 +201,18 @@ static void theme_load(void)
     static const struct {
         uint32_t bg, panel, digits, text, muted, accent, line;
     } themes[KK_THEME_COUNT] = {
-        [KK_THEME_CRIMSON] = {0x250F18, 0x421C2C, 0xFFB5AD, 0xFFF0EB, 0xE3B4BC, 0xFF927F, 0x8F4D60},
-        [KK_THEME_AMBER]   = {0x201505, 0x352510, 0xFFCA74, 0xFFF2D4, 0xE2C08C, 0xFFB14E, 0x876130},
-        [KK_THEME_MATRIX]  = {0x03140B, 0x0D2C1B, 0x76F69C, 0xDEFAE5, 0x9DD8AE, 0x56F592, 0x357454},
-        [KK_THEME_ICE]     = {0xE5F2FB, 0xCBE2F0, 0x153D61, 0x162E43, 0x41617A, 0x1C5E87, 0x87ABC2},
-        [KK_THEME_RED_LED] = {0x000000, 0x000000, 0xFF352E, 0xFFB9B5, 0xE27A75, 0xFF625A, 0x562522},
-        [KK_THEME_MONO]    = {0x000000, 0x000000, 0xF5F5F5, 0xE8E8E8, 0xAEAEAE, 0xD6D6D6, 0x484848},
+        /* Every theme sits on true black with neutral greys for text, rules
+         * and panels; only the digits and the accent carry the theme colour.
+         * Tinted backgrounds looked muddy on the IPS panel. */
+        [KK_THEME_CRIMSON] = {0x000000, 0x141414, 0xFF6B5B, 0xF2F2F2, 0x8E8E93, 0xFF6B5B, 0x2A2A2A},
+        [KK_THEME_AMBER]   = {0x000000, 0x141414, 0xFFB340, 0xF2F2F2, 0x8E8E93, 0xFFB340, 0x2A2A2A},
+        [KK_THEME_MATRIX]  = {0x000000, 0x141414, 0x5EE6A0, 0xF2F2F2, 0x8E8E93, 0x5EE6A0, 0x2A2A2A},
+        [KK_THEME_ICE]     = {0x000000, 0x141414, 0x7CC8FF, 0xF2F2F2, 0x8E8E93, 0x7CC8FF, 0x2A2A2A},
+        [KK_THEME_RED_LED] = {0x000000, 0x141414, 0xFF3B30, 0xF2F2F2, 0x8E8E93, 0xFF3B30, 0x2A2A2A},
+        [KK_THEME_MONO]    = {0x000000, 0x141414, 0xF5F5F5, 0xF2F2F2, 0x8E8E93, 0xBDBDBD, 0x2A2A2A},
     };
     unsigned theme = cfg.theme < KK_THEME_COUNT ? cfg.theme : KK_THEME_CRIMSON;
-    s_light_theme = theme == KK_THEME_ICE;
+    s_light_theme = false; /* all themes are dark */
     s_pal = (palette_t){
         .bg = hex(themes[theme].bg),
         .panel = hex(themes[theme].panel),
@@ -475,7 +492,7 @@ static void ticker_apply(const lv_font_t *font)
 
 static void marquee_sync(void)
 {
-    bool visible = s_booted && s_screen == KK_UI_CLOCK;
+    bool visible = s_booted && s_screen == KK_UI_CLOCK && !s_dark;
     bool animate = visible && (s_tg_active ? s_tg_completed < s_tg_passes : s_ticker_on);
     if (animate && s_marquee_timer->paused) {
         s_ticker_last_frame_us = esp_timer_get_time();
@@ -542,7 +559,7 @@ static void ticker_update(void)
         !s_tg_active && !kk_alarm_is_ringing(NULL, NULL, 0, NULL)) {
         kk_news_t item;
         if (kk_content_next_headline(&cfg, &item)) {
-            const lv_font_t *font = kk_fonts_ticker36();
+            const lv_font_t *font = kk_fonts_ui23();
             uint32_t offset = 0;
             while (item.title[offset]) {
                 uint32_t codepoint = _lv_txt_encoded_next(item.title, &offset);
@@ -606,8 +623,9 @@ static void update_status_bar(void)
     }
     kk_net_status_t net;
     kk_net_status(&net);
+    /* Quiet grey while all is well; the theme colour flags a lost link. */
     lv_color_t wifi_color = s_pal.muted;
-    if (net.state == KK_WIFI_CONNECTED) {
+    if (net.state == KK_WIFI_AP || net.state == KK_WIFI_OFFLINE) {
         wifi_color = s_pal.accent;
     } else if (net.state == KK_WIFI_CONNECTING) {
         wifi_color = s_pal.text;
@@ -640,14 +658,14 @@ static void update_clock_screen(void)
     }
     ticker_update();
     bool has_time = kk_clock_is_set();
-    bool show_date = has_time && cfg.show_date && !s_ticker_on;
-    const lv_font_t *clock_font = (cfg.show_seconds || s_ticker_on) ? kk_fonts_clock64_variant(cfg.clock_font)
+    /* The date lives in the status line, so the face below it only holds
+     * the time and, while headlines run, the ticker. */
+    bool show_date = cfg.show_date || !has_time;
+    const lv_font_t *clock_font = cfg.show_seconds ? kk_fonts_clock64_variant(cfg.clock_font)
                                                    : kk_fonts_clock88_variant(cfg.clock_font);
-    int top = STATUS_H + 1;
+    int top = STATUS_H;
     int bottom = s_ticker_on ? H - TICKER_H : H;
-    int caption_y = bottom - 22;
-    int face_bottom = (show_date || !has_time) ? caption_y : bottom;
-    int face_y = top + (face_bottom - top - clock_font->line_height) / 2;
+    int face_y = top + (bottom - top - clock_font->line_height) / 2;
 
     if (has_time) {
         format_clock(buf, sizeof(buf), now.tm_hour, now.tm_min, cfg.clock_format, cfg.show_seconds, now.tm_sec);
@@ -676,7 +694,7 @@ static void update_clock_screen(void)
         lv_obj_add_flag(s_clock_ampm, LV_OBJ_FLAG_HIDDEN);
     }
 
-    if (show_date || !has_time) {
+    if (show_date) {
         if (has_time) {
             kk_clock_format_date(buf, sizeof(buf), &now);
         } else {
@@ -685,7 +703,6 @@ static void update_clock_screen(void)
         if (strcmp(lv_label_get_text(s_clock_date), buf) != 0) {
             lv_label_set_text(s_clock_date, buf);
         }
-        lv_obj_set_y(s_clock_date, caption_y);
         lv_obj_clear_flag(s_clock_date, LV_OBJ_FLAG_HIDDEN);
     } else {
         lv_obj_add_flag(s_clock_date, LV_OBJ_FLAG_HIDDEN);
@@ -698,14 +715,16 @@ static void clock_build(void)
 {
     s_scr_clock = screen_new();
 
-    s_clock_brand = label_new(s_scr_clock, kk_fonts_ui16(), s_pal.text, "");
+    s_clock_brand = label_new(s_scr_clock, kk_fonts_ui16(), s_pal.muted, "");
     lv_label_set_text_fmt(s_clock_brand, "%s 2.0", kk_i18n_get(KK_STR_BOOT_BRAND));
     lv_obj_set_pos(s_clock_brand, INSET, 3);
 
+    /* The clock face shows the date where the product name used to be. */
+    lv_obj_add_flag(s_clock_brand, LV_OBJ_FLAG_HIDDEN);
     s_clock_date = label_new(s_scr_clock, kk_fonts_ui16(), s_pal.muted, "");
-    lv_obj_set_width(s_clock_date, W - 2 * INSET);
-    lv_obj_set_style_text_align(s_clock_date, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_x(s_clock_date, INSET);
+    lv_obj_set_width(s_clock_date, 130);
+    lv_label_set_long_mode(s_clock_date, LV_LABEL_LONG_DOT);
+    lv_obj_set_pos(s_clock_date, INSET, 3);
 
     s_clock_net = label_new(s_scr_clock, &lv_font_montserrat_14, s_pal.muted, LV_SYMBOL_WIFI);
     lv_obj_align(s_clock_net, LV_ALIGN_TOP_RIGHT, -INSET - 41, 4);
@@ -721,10 +740,10 @@ static void clock_build(void)
     lv_obj_clear_flag(s_clock_battery, LV_OBJ_FLAG_SCROLLABLE);
     s_clock_battery_tip = line_new(s_scr_clock, W - INSET - 2, 8, 2, 7, s_pal.muted);
 
-    s_clock_battery_text = label_new(s_clock_battery, kk_fonts_ui12(), s_pal.text, "--");
+    s_clock_battery_text = label_new(s_clock_battery, kk_fonts_ui12(), s_pal.muted, "--");
     lv_obj_align(s_clock_battery_text, LV_ALIGN_CENTER, 0, 1);
 
-    s_clock_bell = label_new(s_scr_clock, &lv_font_montserrat_14, s_pal.accent, LV_SYMBOL_BELL);
+    s_clock_bell = label_new(s_scr_clock, &lv_font_montserrat_14, s_pal.muted, LV_SYMBOL_BELL);
     lv_obj_align(s_clock_bell, LV_ALIGN_TOP_RIGHT, -INSET - 67, 4);
     lv_obj_add_flag(s_clock_bell, LV_OBJ_FLAG_HIDDEN);
 
@@ -736,6 +755,7 @@ static void clock_build(void)
     lv_obj_add_flag(s_clock_tg, LV_OBJ_FLAG_HIDDEN);
 
     s_clock_rule = line_new(s_scr_clock, INSET, STATUS_H, W - 2 * INSET, 1, s_pal.line);
+    lv_obj_add_flag(s_clock_rule, LV_OBJ_FLAG_HIDDEN); /* black space separates the status line */
 
     s_clock_time = label_new(s_scr_clock, kk_fonts_clock88(), s_pal.digits, "--:--");
     s_clock_ampm = label_new(s_scr_clock, kk_fonts_ui10(), s_pal.muted, "");
@@ -745,7 +765,7 @@ static void clock_build(void)
     s_ticker = lv_obj_create(s_scr_clock);
     lv_obj_set_pos(s_ticker, 0, H - TICKER_H);
     lv_obj_set_size(s_ticker, W, TICKER_H);
-    lv_obj_set_style_bg_color(s_ticker, s_pal.panel, 0);
+    lv_obj_set_style_bg_color(s_ticker, s_pal.bg, 0);
     lv_obj_set_style_bg_opa(s_ticker, LV_OPA_COVER, 0);
     lv_obj_set_style_border_width(s_ticker, 0, 0);
     lv_obj_set_style_radius(s_ticker, 0, 0);
@@ -754,7 +774,7 @@ static void clock_build(void)
     s_ticker_line = lv_obj_create(s_ticker);
     lv_obj_set_pos(s_ticker_line, 0, 0);
     lv_obj_set_size(s_ticker_line, W, 1);
-    lv_obj_set_style_bg_color(s_ticker_line, s_pal.accent, 0);
+    lv_obj_set_style_bg_color(s_ticker_line, s_pal.line, 0);
     lv_obj_set_style_bg_opa(s_ticker_line, LV_OPA_COVER, 0);
     lv_obj_set_style_border_width(s_ticker_line, 0, 0);
     lv_obj_set_style_pad_all(s_ticker_line, 0, 0);
@@ -768,7 +788,7 @@ static void clock_build(void)
     lv_obj_set_size(viewport, TICKER_VIEW_W, TICKER_VIEW_H);
     s_ticker_view = viewport;
 
-    const lv_font_t *ticker_font = kk_fonts_ticker36();
+    const lv_font_t *ticker_font = kk_fonts_ui23();
     s_ticker_label = label_new(viewport, ticker_font, s_pal.text, "");
     lv_obj_set_x(s_ticker_label, TICKER_VIEW_W);
 
@@ -1116,6 +1136,29 @@ static void weather_build(void)
 
 /* --- currencies ---------------------------------------------------------- */
 
+/* Rates from 0.0001 to millions with as many digits as the value needs:
+ * 94071 · 3412.5 · 78.42 · 0.9187 · 0.00048. The large rate face has no
+ * space glyph, so thousands are not grouped. */
+static int format_rate(char *buf, size_t len, double v)
+{
+    if (!isfinite(v) || v <= 0) {
+        return snprintf(buf, len, "--");
+    }
+    if (v >= 10000) {
+        return snprintf(buf, len, "%.0f", v);
+    }
+    if (v >= 1000) {
+        return snprintf(buf, len, "%.1f", v);
+    }
+    if (v >= 10) {
+        return snprintf(buf, len, "%.2f", v);
+    }
+    if (v >= 0.01) {
+        return snprintf(buf, len, "%.4f", v);
+    }
+    return snprintf(buf, len, "%.2g", v);
+}
+
 static void update_fx_screen(void)
 {
     kk_fx_t fx;
@@ -1135,16 +1178,21 @@ static void update_fx_screen(void)
     const kk_fx_rate_t *quote = &fx.rates[s_fx_index];
     char buf[64];
     lv_obj_add_flag(s_fx_empty, LV_OBJ_FLAG_HIDDEN);
-    const char *quote_code = strchr(quote->pair, '/');
-    lv_label_set_text(s_fx_base, fx.base);
-    lv_label_set_text(s_fx_quote, quote_code ? quote_code + 1 : quote->pair);
+    /* "USD/RUB" reads as 1 USD = x RUB; a coin comes as "BTC/USD". */
+    char top[4] = "", bottom[4] = "";
+    const char *slash = strchr(quote->pair, '/');
+    if (slash) {
+        snprintf(top, sizeof(top), "%.*s", (int)(slash - quote->pair), quote->pair);
+        snprintf(bottom, sizeof(bottom), "%s", slash + 1);
+    } else {
+        snprintf(top, sizeof(top), "%s", fx.base);
+        snprintf(bottom, sizeof(bottom), "%s", quote->pair);
+    }
+    lv_label_set_text(s_fx_base, top);
+    lv_label_set_text(s_fx_quote, bottom);
 
     const lv_font_t *font = kk_fonts_temp48();
-    int length = snprintf(buf, sizeof(buf), "%.3f", quote->rate);
-    if (length < 0 || length >= (int)sizeof(buf)
-        || lv_txt_get_width(buf, (uint32_t)length, kk_fonts_brand33(), 0, LV_TEXT_FLAG_NONE) > FX_VALUE_W) {
-        length = snprintf(buf, sizeof(buf), "%.3e", quote->rate);
-    }
+    int length = format_rate(buf, sizeof(buf), quote->rate);
     if (lv_txt_get_width(buf, (uint32_t)length, font, 0, LV_TEXT_FLAG_NONE) > FX_VALUE_W) {
         font = kk_fonts_brand33();
     }
@@ -1153,8 +1201,10 @@ static void update_fx_screen(void)
     }
     lv_label_set_text(s_fx_rate, buf);
 
-    if (fabs(quote->change) >= 0.0005) {
-        snprintf(buf, sizeof(buf), "%+.3f", quote->change);
+    double previous = quote->rate - quote->change;
+    double pct = previous > 0 ? quote->change / previous * 100.0 : 0;
+    if (fabs(pct) >= 0.005) {
+        snprintf(buf, sizeof(buf), "%+.2f%%", pct);
         lv_label_set_text(s_fx_change, buf);
         uint32_t gain = s_light_theme ? 0x16633C : 0x5BD38D;
         uint32_t loss = s_light_theme ? 0x9A2429 : 0xFF7D72;
@@ -1534,6 +1584,7 @@ static const lv_font_t *tg_text_font(uint8_t text_px)
  * time, and the top-left brand turns into "Message from: <sender>". */
 static void tg_show(const tg_msg_t *m, bool manual)
 {
+    screen_wake();
     if (s_screen != KK_UI_CLOCK) {
         s_screen = KK_UI_CLOCK;
         lv_scr_load(s_scr_clock);
@@ -1569,8 +1620,8 @@ static void tg_show(const tg_msg_t *m, bool manual)
         lv_obj_align(s_tg_time, LV_ALIGN_BOTTOM_MID, 0, (time_font->line_height - footer_height) / 2);
     } else {
         band_height = TG_BAND_H;
-        lv_obj_set_style_text_font(s_tg_time, kk_fonts_ticker36(), 0);
-        lv_obj_align(s_tg_time, LV_ALIGN_CENTER, 0, -4);
+        lv_obj_set_style_text_font(s_tg_time, kk_fonts_ui23(), 0);
+        lv_obj_align(s_tg_time, LV_ALIGN_CENTER, 0, 2);
     }
     lv_obj_set_height(s_tg_band, band_height);
     lv_obj_set_y(s_tg_edge[1], band_height - 1);
@@ -1621,7 +1672,6 @@ static void tg_stop(void)
     lv_obj_add_flag(s_tg_from, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(s_tg_time, LV_OBJ_FLAG_HIDDEN);
     lv_obj_clear_flag(s_clock_time, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_clear_flag(s_clock_brand, LV_OBJ_FLAG_HIDDEN);
     lv_obj_clear_flag(s_clock_bell, LV_OBJ_FLAG_HIDDEN);
     lv_obj_clear_flag(s_clock_net, LV_OBJ_FLAG_HIDDEN);
     lv_obj_clear_flag(s_clock_battery, LV_OBJ_FLAG_HIDDEN);
@@ -1709,7 +1759,7 @@ static void tg_play_pending(void)
 static void tg_blink_cb(lv_timer_t *timer)
 {
     (void)timer;
-    if (!s_clock_tg) {
+    if (!s_clock_tg || s_dark) {
         return;
     }
     if (!s_tg_connected || s_tg_active) {
@@ -1727,6 +1777,79 @@ static void tg_blink_cb(lv_timer_t *timer)
         lv_obj_clear_flag(s_clock_tg, LV_OBJ_FLAG_HIDDEN);
     } else {
         lv_obj_add_flag(s_clock_tg, LV_OBJ_FLAG_HIDDEN);
+    }
+}
+
+/* --- battery saver ------------------------------------------------------- */
+
+static void screen_update_current(void)
+{
+    switch (s_screen) {
+    case KK_UI_CLOCK:
+        update_clock_screen();
+        break;
+    case KK_UI_ALARMS:
+        update_alarm_screen();
+        break;
+    case KK_UI_WEATHER:
+        update_weather_screen();
+        break;
+    case KK_UI_FX:
+        update_fx_screen();
+        break;
+    case KK_UI_SETUP:
+        update_setup_screen();
+        break;
+    default:
+        break;
+    }
+}
+
+/* Called with the LVGL lock held. Counts as activity even when already lit. */
+static void screen_wake(void)
+{
+    s_last_input = lv_tick_get();
+    if (!s_dark) {
+        return;
+    }
+    s_dark = false;
+    screen_update_current();
+    lv_obj_invalidate(lv_scr_act());
+    kk_display_set_dark(false);
+    if (s_marquee_timer) {
+        marquee_sync();
+    }
+}
+
+static void screen_power_tick(void)
+{
+    if (!s_power_sampled || lv_tick_elaps(s_power_sample) >= POWER_SAMPLE_MS) {
+        s_power_sample = lv_tick_get();
+        s_power_sampled = true;
+        bool on_battery = kk_board_on_battery();
+        if (on_battery != s_on_battery) {
+            s_on_battery = on_battery;
+            ESP_LOGI(TAG, "power source: %s", on_battery ? "battery" : "USB");
+            /* Plugging in or pulling the cable is activity too. */
+            screen_wake();
+        }
+    }
+    bool busy = !s_booted || s_tg_active || kk_alarm_is_ringing(NULL, NULL, 0, NULL) ||
+                !kk_settings_get()->setup_done;
+    if (!s_on_battery || busy) {
+        if (s_dark) {
+            screen_wake();
+        } else {
+            s_last_input = lv_tick_get();
+        }
+        return;
+    }
+    if (!s_dark && lv_tick_elaps(s_last_input) >= SCREEN_OFF_MS) {
+        s_dark = true;
+        if (s_marquee_timer) {
+            marquee_sync();
+        }
+        kk_display_set_dark(true);
     }
 }
 
@@ -1752,25 +1875,12 @@ static void ui_timer_cb(lv_timer_t *timer)
         return;
     }
     tg_play_pending();
-    switch (s_screen) {
-    case KK_UI_CLOCK:
-        update_clock_screen();
-        break;
-    case KK_UI_ALARMS:
-        update_alarm_screen();
-        break;
-    case KK_UI_WEATHER:
-        update_weather_screen();
-        break;
-    case KK_UI_FX:
-        update_fx_screen();
-        break;
-    case KK_UI_SETUP:
-        update_setup_screen();
-        break;
-    default:
-        break;
+    screen_power_tick();
+    if (s_dark) {
+        /* Nothing is visible: skip the per-second redraw and SPI traffic. */
+        return;
     }
+    screen_update_current();
 }
 
 static void poll_buttons(lv_timer_t *timer)
@@ -1898,6 +2008,8 @@ void kk_ui_refresh(void)
         return;
     }
     atomic_store(&s_refresh_pending, false);
+    /* A settings save from the web page should be visible right away. */
+    screen_wake();
     theme_load();
     lv_obj_set_style_bg_color(s_scr_boot, s_pal.bg, 0);
     lv_obj_set_style_bg_color(s_scr_clock, s_pal.bg, 0);
@@ -1906,8 +2018,8 @@ void kk_ui_refresh(void)
     lv_obj_set_style_bg_color(s_scr_fx, s_pal.bg, 0);
     lv_obj_set_style_bg_color(s_scr_setup, s_pal.bg, 0);
     lv_obj_set_style_bg_color(s_ring, s_pal.bg, 0);
-    lv_obj_set_style_bg_color(s_ticker, s_pal.panel, 0);
-    lv_obj_set_style_bg_color(s_ticker_line, s_pal.accent, 0);
+    lv_obj_set_style_bg_color(s_ticker, s_pal.bg, 0);
+    lv_obj_set_style_bg_color(s_ticker_line, s_pal.line, 0);
 
     lv_obj_set_style_text_color(s_boot_brand, s_pal.text, 0);
     lv_obj_set_style_text_color(s_boot_gen, s_pal.accent, 0);
@@ -1916,10 +2028,10 @@ void kk_ui_refresh(void)
     lv_obj_set_style_text_color(s_boot_build, s_pal.muted, 0);
 
     lv_obj_set_style_text_color(s_clock_time, s_pal.digits, 0);
-    lv_obj_set_style_text_color(s_clock_bell, s_pal.accent, 0);
-    lv_obj_set_style_text_color(s_clock_battery_text, s_pal.text, 0);
+    lv_obj_set_style_text_color(s_clock_bell, s_pal.muted, 0);
+    lv_obj_set_style_text_color(s_clock_battery_text, s_pal.muted, 0);
     lv_obj_set_style_bg_color(s_clock_rule, s_pal.line, 0);
-    lv_obj_set_style_text_color(s_clock_brand, s_pal.text, 0);
+    lv_obj_set_style_text_color(s_clock_brand, s_pal.muted, 0);
     lv_obj_set_style_text_color(s_clock_net, s_pal.muted, 0);
     lv_obj_set_style_text_color(s_clock_date, s_pal.muted, 0);
     lv_obj_set_style_text_color(s_clock_ampm, s_pal.muted, 0);
@@ -2024,6 +2136,9 @@ void kk_ui_alarm_changed(void)
     }
     if (!kk_display_lock(100)) {
         return;
+    }
+    if (kk_alarm_is_ringing(NULL, NULL, 0, NULL)) {
+        screen_wake();
     }
     update_ring_overlay();
     update_alarm_screen();
@@ -2140,6 +2255,19 @@ static void handle_button(kk_button_id_t id, kk_button_event_t event)
     if (!s_booted) {
         return;
     }
+    if (s_swallow_hold[id]) {
+        s_swallow_hold[id] = false;
+        if (event == KK_BTN_EVENT_HOLD) {
+            return;
+        }
+    }
+    if (s_dark) {
+        /* The press that wakes the screen does nothing else. */
+        screen_wake();
+        s_swallow_hold[id] = event == KK_BTN_EVENT_LONG;
+        return;
+    }
+    s_last_input = lv_tick_get();
     s_menu_activity = lv_tick_get();
     uint8_t ring_id = 0;
     bool ringing = kk_alarm_is_ringing(&ring_id, NULL, 0, NULL);

@@ -3640,3 +3640,34 @@ select.input {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* One-tap currency and coin codes under the pair list */
+.quick-pairs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.quick-label {
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted, #8e8e93);
+  min-width: 72px;
+}
+.quick-pair {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.quick-pair:hover {
+  border-color: var(--accent, #ff6b5b);
+  color: var(--accent, #ff6b5b);
+}

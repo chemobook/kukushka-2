@@ -56,12 +56,12 @@ const TIMEZONES = [
 ];
 
 const THEMES = {
-  crimson: { bg: '#250F18', panel: '#421C2C', digits: '#FFB5AD', text: '#FFF0EB', muted: '#E3B4BC', accent: '#FF927F', line: '#8F4D60' },
-  amber: { bg: '#201505', panel: '#352510', digits: '#FFCA74', text: '#FFF2D4', muted: '#E2C08C', accent: '#FFB14E', line: '#876130' },
-  matrix: { bg: '#03140B', panel: '#0D2C1B', digits: '#76F69C', text: '#DEFAE5', muted: '#9DD8AE', accent: '#56F592', line: '#357454' },
-  ice: { bg: '#E5F2FB', panel: '#CBE2F0', digits: '#153D61', text: '#162E43', muted: '#41617A', accent: '#1C5E87', line: '#87ABC2' },
-  'red-led': { bg: '#000000', panel: '#000000', digits: '#FF352E', text: '#FFB9B5', muted: '#E27A75', accent: '#FF625A', line: '#562522' },
-  mono: { bg: '#000000', panel: '#000000', digits: '#F5F5F5', text: '#E8E8E8', muted: '#AEAEAE', accent: '#D6D6D6', line: '#484848' }
+  crimson: { bg: '#000000', panel: '#141414', digits: '#FF6B5B', text: '#F2F2F2', muted: '#8E8E93', accent: '#FF6B5B', line: '#2A2A2A' },
+  amber: { bg: '#000000', panel: '#141414', digits: '#FFB340', text: '#F2F2F2', muted: '#8E8E93', accent: '#FFB340', line: '#2A2A2A' },
+  matrix: { bg: '#000000', panel: '#141414', digits: '#5EE6A0', text: '#F2F2F2', muted: '#8E8E93', accent: '#5EE6A0', line: '#2A2A2A' },
+  ice: { bg: '#000000', panel: '#141414', digits: '#7CC8FF', text: '#F2F2F2', muted: '#8E8E93', accent: '#7CC8FF', line: '#2A2A2A' },
+  'red-led': { bg: '#000000', panel: '#141414', digits: '#FF3B30', text: '#F2F2F2', muted: '#8E8E93', accent: '#FF3B30', line: '#2A2A2A' },
+  mono: { bg: '#000000', panel: '#141414', digits: '#F5F5F5', text: '#F2F2F2', muted: '#8E8E93', accent: '#BDBDBD', line: '#2A2A2A' }
 };
 
 const AP = { ssid: 'Kukushka-1A2B', password: 'a1b2c3d4', ip: '192.168.4.1' };
@@ -220,12 +220,19 @@ function buildWeather() {
     ]
   };
 }
+// Coins are priced in the base currency (BTC/USD), like the firmware does.
+const COIN_USD = { BTC: 94071.3, ETH: 3412.5, SOL: 187.4, TON: 5.62, XRP: 2.31, BNB: 702.1, LTC: 104.8, TRX: 0.257, ADA: 0.98, DOT: 7.4, XLM: 0.41 };
 function buildFx() {
   const base = contentConfig.fx.base;
   const baseRate = USD_RATES[base] || 1;
   const rates = contentConfig.fx.pairs.map((target, i) => {
+    const sign = i % 2 === 0 ? 1 : -1;
+    if (COIN_USD[target]) {
+      const rate = COIN_USD[target] * baseRate;
+      return { pair: `${target}/${base}`, rate: Number(rate.toPrecision(8)), change: Number((sign * rate * 0.012).toPrecision(4)) };
+    }
     const rate = (USD_RATES[target] || 1) / baseRate;
-    const change = (i % 2 === 0 ? 1 : -1) * (0.0006 + i * 0.0004);
+    const change = sign * (0.0006 + i * 0.0004);
     return { pair: `${base}/${target}`, rate: Number(rate.toFixed(4)), change: Number(change.toFixed(4)) };
   });
   return { valid: true, base, updated: Math.floor(Date.now() / 1000), rates };

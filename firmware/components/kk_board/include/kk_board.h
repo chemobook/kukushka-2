@@ -70,6 +70,13 @@ void kk_board_ap_suffix(char out[5]);
 /* Battery state from the PM1; returns false when unavailable. */
 bool kk_board_battery(int *percent, bool *charging);
 
+/* True when the stick runs from its battery (no USB/DC input). Returns false
+ * when the PM1 cannot be read, so a fault never blanks the screen. */
+bool kk_board_on_battery(void);
+
+/* Speaker amplifier (PM1_G3). Off while no sound plays. */
+void kk_board_set_speaker(bool on);
+
 /* CPU die temperature in °C; returns false when the sensor is unavailable. */
 bool kk_board_temperature(float *celsius);
 

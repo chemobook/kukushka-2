@@ -164,9 +164,42 @@ lv_disp_t *kk_display_get(void)
     return s_disp;
 }
 
+/* Written under the LVGL lock or before the UI task starts. */
+static uint8_t s_brightness = 40;
+static bool s_dark;
+
 esp_err_t kk_display_set_brightness(uint8_t percent)
 {
-    return kk_board_set_brightness(percent);
+    s_brightness = percent > 100 ? 100 : percent;
+    /* While the screen sleeps only remember the level; waking applies it. */
+    return s_dark ? ESP_OK : kk_board_set_brightness(s_brightness);
+}
+
+void kk_display_set_dark(bool dark)
+{
+    if (dark == s_dark) {
+        return;
+    }
+    s_dark = dark;
+    esp_lcd_panel_handle_t panel = kk_board_panel();
+    if (dark) {
+        kk_board_set_brightness(0);
+        if (panel) {
+            /* SLPIN keeps the frame memory and drops the panel to µA. */
+            esp_lcd_panel_disp_sleep(panel, true);
+        }
+    } else {
+        if (panel) {
+            esp_lcd_panel_disp_sleep(panel, false);
+        }
+        kk_board_set_brightness(s_brightness);
+    }
+    ESP_LOGI(TAG, "screen %s", dark ? "off (battery saver)" : "on");
+}
+
+bool kk_display_is_dark(void)
+{
+    return s_dark;
 }
 
 

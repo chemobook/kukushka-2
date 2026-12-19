@@ -518,7 +518,10 @@ static void set_defaults(kk_settings_t *c)
     c->show_date = true;
     c->chime_enabled = true;
     c->chime_volume = 45;
-    c->ap_always = true;
+    /* A running setup AP keeps the radio awake (no modem sleep in APSTA
+     * mode). It closes 2 minutes after the clock joins home Wi-Fi and comes
+     * back on its own whenever that link is lost. */
+    c->ap_always = false;
     c->setup_done = false;
     c->tg_bg = 0x1E9BD7;
     c->tg_fg = 0xFFFFFF;

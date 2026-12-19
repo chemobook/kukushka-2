@@ -39,17 +39,64 @@ extern "C" esp_err_t kk_board_pmic_init(i2c_master_bus_handle_t bus)
     s_pmic.digitalWrite(2, HIGH);
     vTaskDelay(pdMS_TO_TICKS(100));
 
-    /* PM1_G3: speaker PA enable */
+    /* PM1_G3: speaker PA enable. The class-D amplifier draws current and
+     * warms the stick even when it plays silence, so it starts off and the
+     * audio task switches it on only while a sound is playing. */
     s_pmic.pinMode(3, OUTPUT);
     s_pmic.gpioSetDrive(M5PM1_GPIO_NUM_3, M5PM1_GPIO_DRIVE_PUSHPULL);
-    s_pmic.digitalWrite(3, HIGH);
+    s_pmic.digitalWrite(3, LOW);
 
     /* keep double-click power-off available */
     s_pmic.setDoubleOffDisable(false);
 
     s_pmic_ok = true;
-    ESP_LOGI(TAG, "PM1 ready (LCD/audio power on, PA enabled)");
+    ESP_LOGI(TAG, "PM1 ready (LCD/audio power on, PA off until a sound plays)");
     return ESP_OK;
+}
+
+extern "C" void kk_board_set_speaker(bool on)
+{
+    if (s_pmic_ok) {
+        s_pmic.digitalWrite(3, on ? HIGH : LOW);
+    }
+}
+
+extern "C" bool kk_board_on_battery(void)
+{
+    if (!s_pmic_ok) {
+        return false;
+    }
+    m5pm1_pwr_src_t src = M5PM1_PWR_SRC_UNKNOWN;
+    if (s_pmic.getPowerSource(&src) != M5PM1_OK) {
+        return false;
+    }
+    return src == M5PM1_PWR_SRC_BAT;
+}
+
+/* Open-circuit voltage of a small LiPo cell against its remaining charge.
+ * A straight 3.0..4.2 V line reads ~25% too low in the middle of the curve
+ * and makes a healthy battery look nearly empty. */
+static int battery_percent(uint16_t mv)
+{
+    static const struct {
+        uint16_t mv;
+        uint8_t pct;
+    } curve[] = {
+        {4180, 100}, {4100, 92}, {4000, 82}, {3920, 72}, {3860, 62}, {3810, 52},
+        {3770, 42},  {3740, 32}, {3710, 22}, {3670, 14}, {3610, 7},  {3500, 3}, {3300, 0},
+    };
+    const int n = (int)(sizeof(curve) / sizeof(curve[0]));
+    if (mv >= curve[0].mv) {
+        return 100;
+    }
+    for (int i = 1; i < n; i++) {
+        if (mv >= curve[i].mv) {
+            int span_mv = curve[i - 1].mv - curve[i].mv;
+            int span_pct = curve[i - 1].pct - curve[i].pct;
+            return curve[i].pct + (int)(mv - curve[i].mv) * span_pct / span_mv;
+        }
+    }
+    return 0;
 }
 
 extern "C" bool kk_board_battery(int *percent, bool *charging)
@@ -66,16 +113,7 @@ extern "C" bool kk_board_battery(int *percent, bool *charging)
         *charging = (g0 == 0);
     }
     if (percent) {
-        const int vmin = 3000, vmax = 4200;
-        int pct;
-        if (mv < (uint16_t)vmin) {
-            pct = 0;
-        } else if (mv > (uint16_t)vmax) {
-            pct = 100;
-        } else {
-            pct = ((int)mv - vmin) * 100 / (vmax - vmin);
-        }
-        *percent = pct;
+        *percent = battery_percent(mv);
     }
     return true;
 }
