@@ -806,6 +806,36 @@ static bool refresh_fx(const kk_content_cfg_t *cfg)
             cJSON_Delete(root);
         }
     }
+    /* Coinbase lists fiat and coins against USD in one keyless call. It
+     * fills whatever the two sources above could not deliver (CoinGecko
+     * answers 429 to busy shared addresses). Values arrive as strings. */
+    bool missing = false;
+    for (int i = 0; i < count; i++) {
+        if (!(per_usd[i] > 0) || !isfinite(per_usd[i])) {
+            missing = true;
+        }
+    }
+    if (missing && http_get("https://api.coinbase.com/v2/exchange-rates?currency=USD", &body, &len)) {
+        cJSON *root = cJSON_Parse(body);
+        cJSON *data = cJSON_GetObjectItemCaseSensitive(root, "data");
+        cJSON *rates = cJSON_GetObjectItemCaseSensitive(data, "rates");
+        for (int i = 0; i < count; i++) {
+            if (per_usd[i] > 0 && isfinite(per_usd[i])) {
+                continue;
+            }
+            cJSON *v = cJSON_GetObjectItemCaseSensitive(rates, codes[i]);
+            double value = cJSON_IsString(v) ? strtod(v->valuestring, NULL) : cJSON_IsNumber(v) ? v->valuedouble : 0;
+            if (isfinite(value) && value > 0) {
+                per_usd[i] = value;
+            }
+        }
+        cJSON_Delete(root);
+    }
+    for (int i = 0; i < count; i++) {
+        if (!(per_usd[i] > 0)) {
+            ESP_LOGW(TAG, "fx: no rate for %s", codes[i]);
+        }
+    }
     if (per_usd[0] <= 0 || !isfinite(per_usd[0])) {
         return false;
     }
@@ -845,6 +875,9 @@ static bool refresh_fx(const kk_content_cfg_t *cfg)
     }
     save_fx_cache();
     ESP_LOGI(TAG, "fx refreshed: %d pair(s)", fx.count);
+    for (int i = 0; i < fx.count; i++) {
+        ESP_LOGI(TAG, "fx %s = %.6g", fx.rates[i].pair, fx.rates[i].rate);
+    }
     return true;
 }
 
@@ -1088,6 +1121,9 @@ int kk_content_news(kk_news_t *out, int max)
     return n;
 }
 
+/* Rotation through the cached headlines once every one has been shown. */
+static int s_rotate;
+
 bool kk_content_next_headline(const kk_content_cfg_t *cfg, kk_news_t *out)
 {
     if (!s_history_ready || !kk_clock_is_set()) {
@@ -1097,11 +1133,11 @@ bool kk_content_next_headline(const kk_content_cfg_t *cfg, kk_news_t *out)
     bool found = false;
     int64_t now = time(NULL);
     xSemaphoreTakeRecursive(s_mtx, portMAX_DELAY);
-    int64_t oldest = s_history.shown_at[s_history.next_time];
-    if ((!oldest || now - oldest >= NEWS_WINDOW_S) &&
-        s_news_fetched && s_news_revision == kk_content_news_revision(cfg)) {
-        /* Feeds normally list their newest item first. Play older items first. */
-        for (int i = s_news_count - 1; i >= 0; i--) {
+    if (s_news_fetched && s_news_count > 0 && s_news_revision == kk_content_news_revision(cfg)) {
+        /* New headlines first, oldest of them first (feeds list the newest
+         * item on top). Their hashes are remembered in NVS so a reboot does
+         * not replay them as new. */
+        for (int i = s_news_count - 1; i >= 0 && !found; i--) {
             uint32_t hash = kk_rss_hash(s_news[i].title);
             bool seen = false;
             for (int j = 0; j < NEWS_HISTORY; j++) {
@@ -1113,21 +1149,24 @@ bool kk_content_next_headline(const kk_content_cfg_t *cfg, kk_news_t *out)
             if (seen) {
                 continue;
             }
-
             news_history_t next = s_history;
             next.seen[next.next_seen] = hash;
             next.shown_at[next.next_time] = now;
             next.next_seen = (next.next_seen + 1) % NEWS_HISTORY;
             next.next_time = (next.next_time + 1) % NEWS_PER_DAY;
-            /* Record the reservation before showing it so a reset cannot
-             * replay it or reset the daily allowance. */
-            if (nvs_set_blob(s_history_nvs, "history", &next, sizeof(next)) == ESP_OK &&
-                nvs_commit(s_history_nvs) == ESP_OK) {
-                s_history = next;
-                *out = s_news[i];
-                found = true;
+            s_history = next;
+            if (nvs_set_blob(s_history_nvs, "history", &next, sizeof(next)) == ESP_OK) {
+                nvs_commit(s_history_nvs);
             }
-            break;
+            *out = s_news[i];
+            found = true;
+        }
+        /* Everything has been shown: keep the line alive by cycling through
+         * the current headlines. This writes nothing to flash. */
+        if (!found) {
+            s_rotate = (s_rotate + 1) % s_news_count;
+            *out = s_news[s_news_count - 1 - s_rotate];
+            found = true;
         }
     }
     xSemaphoreGiveRecursive(s_mtx);
