@@ -201,15 +201,18 @@ static void theme_load(void)
     static const struct {
         uint32_t bg, panel, digits, text, muted, accent, line;
     } themes[KK_THEME_COUNT] = {
-        [KK_THEME_CRIMSON] = {0x250F18, 0x421C2C, 0xFFB5AD, 0xFFF0EB, 0xE3B4BC, 0xFF927F, 0x8F4D60},
-        [KK_THEME_AMBER]   = {0x201505, 0x352510, 0xFFCA74, 0xFFF2D4, 0xE2C08C, 0xFFB14E, 0x876130},
-        [KK_THEME_MATRIX]  = {0x03140B, 0x0D2C1B, 0x76F69C, 0xDEFAE5, 0x9DD8AE, 0x56F592, 0x357454},
-        [KK_THEME_ICE]     = {0xE5F2FB, 0xCBE2F0, 0x153D61, 0x162E43, 0x41617A, 0x1C5E87, 0x87ABC2},
-        [KK_THEME_RED_LED] = {0x000000, 0x000000, 0xFF352E, 0xFFB9B5, 0xE27A75, 0xFF625A, 0x562522},
-        [KK_THEME_MONO]    = {0x000000, 0x000000, 0xF5F5F5, 0xE8E8E8, 0xAEAEAE, 0xD6D6D6, 0x484848},
+        /* Every theme sits on true black with neutral greys for text, rules
+         * and panels; only the digits and the accent carry the theme colour.
+         * Tinted backgrounds looked muddy on the IPS panel. */
+        [KK_THEME_CRIMSON] = {0x000000, 0x141414, 0xFF6B5B, 0xF2F2F2, 0x8E8E93, 0xFF6B5B, 0x2A2A2A},
+        [KK_THEME_AMBER]   = {0x000000, 0x141414, 0xFFB340, 0xF2F2F2, 0x8E8E93, 0xFFB340, 0x2A2A2A},
+        [KK_THEME_MATRIX]  = {0x000000, 0x141414, 0x5EE6A0, 0xF2F2F2, 0x8E8E93, 0x5EE6A0, 0x2A2A2A},
+        [KK_THEME_ICE]     = {0x000000, 0x141414, 0x7CC8FF, 0xF2F2F2, 0x8E8E93, 0x7CC8FF, 0x2A2A2A},
+        [KK_THEME_RED_LED] = {0x000000, 0x141414, 0xFF3B30, 0xF2F2F2, 0x8E8E93, 0xFF3B30, 0x2A2A2A},
+        [KK_THEME_MONO]    = {0x000000, 0x141414, 0xF5F5F5, 0xF2F2F2, 0x8E8E93, 0xBDBDBD, 0x2A2A2A},
     };
     unsigned theme = cfg.theme < KK_THEME_COUNT ? cfg.theme : KK_THEME_CRIMSON;
-    s_light_theme = theme == KK_THEME_ICE;
+    s_light_theme = false; /* all themes are dark */
     s_pal = (palette_t){
         .bg = hex(themes[theme].bg),
         .panel = hex(themes[theme].panel),
@@ -712,7 +715,7 @@ static void clock_build(void)
 {
     s_scr_clock = screen_new();
 
-    s_clock_brand = label_new(s_scr_clock, kk_fonts_ui16(), s_pal.text, "");
+    s_clock_brand = label_new(s_scr_clock, kk_fonts_ui16(), s_pal.muted, "");
     lv_label_set_text_fmt(s_clock_brand, "%s 2.0", kk_i18n_get(KK_STR_BOOT_BRAND));
     lv_obj_set_pos(s_clock_brand, INSET, 3);
 
@@ -735,7 +738,7 @@ static void clock_build(void)
     lv_obj_clear_flag(s_clock_battery, LV_OBJ_FLAG_SCROLLABLE);
     s_clock_battery_tip = line_new(s_scr_clock, W - INSET - 2, 8, 2, 7, s_pal.muted);
 
-    s_clock_battery_text = label_new(s_clock_battery, kk_fonts_ui12(), s_pal.text, "--");
+    s_clock_battery_text = label_new(s_clock_battery, kk_fonts_ui12(), s_pal.muted, "--");
     lv_obj_align(s_clock_battery_text, LV_ALIGN_CENTER, 0, 1);
 
     s_clock_bell = label_new(s_scr_clock, &lv_font_montserrat_14, s_pal.accent, LV_SYMBOL_BELL);
@@ -1996,7 +1999,7 @@ void kk_ui_refresh(void)
     lv_obj_set_style_text_color(s_clock_bell, s_pal.accent, 0);
     lv_obj_set_style_text_color(s_clock_battery_text, s_pal.text, 0);
     lv_obj_set_style_bg_color(s_clock_rule, s_pal.line, 0);
-    lv_obj_set_style_text_color(s_clock_brand, s_pal.text, 0);
+    lv_obj_set_style_text_color(s_clock_brand, s_pal.muted, 0);
     lv_obj_set_style_text_color(s_clock_net, s_pal.muted, 0);
     lv_obj_set_style_text_color(s_clock_date, s_pal.muted, 0);
     lv_obj_set_style_text_color(s_clock_ampm, s_pal.muted, 0);
