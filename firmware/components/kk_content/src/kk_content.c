@@ -364,7 +364,7 @@ static const char *crypto_id(const char *code)
     static const struct { char code[4]; const char *id; } coins[] = {
         {"ADA", "cardano"}, {"BNB", "binancecoin"},
         {"BTC", "bitcoin"}, {"DOT", "polkadot"}, {"ETH", "ethereum"},
-        {"LTC", "litecoin"}, {"SOL", "solana"}, {"TRX", "tron"},
+        {"LTC", "litecoin"}, {"SOL", "solana"}, {"TON", "the-open-network"}, {"TRX", "tron"},
         {"XDC", "xdce-crowd-sale"}, {"XLM", "stellar"}, {"XRP", "ripple"},
     };
     for (size_t i = 0; i < sizeof(coins) / sizeof(coins[0]); i++) {
@@ -814,12 +814,20 @@ static bool refresh_fx(const kk_content_cfg_t *cfg)
     strlcpy(fx.base, cfg->fx_base, sizeof(fx.base));
     xSemaphoreTakeRecursive(s_mtx, portMAX_DELAY);
     for (int i = 1; i < count; i++) {
-        double value = per_usd[i] / per_usd[0];
+        /* Fiat reads as "1 base = x quote" (USD/RUB 78.4). A coin reads the
+         * other way round, as its price in the base (BTC/USD 94 071): the
+         * inverse, 0.0000106, means nothing to anyone. */
+        bool coin = crypto_id(codes[i]) != NULL && crypto_id(codes[0]) == NULL;
+        double value = coin ? per_usd[0] / per_usd[i] : per_usd[i] / per_usd[0];
         if (!isfinite(value) || value <= 0) {
             continue;
         }
         kk_fx_rate_t *rate = &fx.rates[fx.count++];
-        snprintf(rate->pair, sizeof(rate->pair), "%.3s/%.3s", fx.base, codes[i]);
+        if (coin) {
+            snprintf(rate->pair, sizeof(rate->pair), "%.3s/%.3s", codes[i], fx.base);
+        } else {
+            snprintf(rate->pair, sizeof(rate->pair), "%.3s/%.3s", fx.base, codes[i]);
+        }
         rate->rate = value;
         for (int j = 0; j < s_fx.count; j++) {
             if (strcmp(s_fx.rates[j].pair, rate->pair) == 0) {
@@ -1180,7 +1188,11 @@ bool kk_content_fx(kk_fx_t *out)
     int kept = 0;
     for (int i = 0; i < out->count; i++) {
         for (int j = 0; j < wanted; j++) {
-            if (strcmp(out->rates[i].pair + 4, codes[j]) == 0) {
+            const char *pair = out->rates[i].pair;
+            /* "BASE/CODE" for fiat, "CODE/BASE" for a coin. */
+            bool fiat = strncmp(pair, out->base, 3) == 0 && strcmp(pair + 4, codes[j]) == 0;
+            bool coin = strncmp(pair, codes[j], 3) == 0 && strcmp(pair + 4, out->base) == 0;
+            if (fiat || coin) {
                 out->rates[kept++] = out->rates[i];
                 break;
             }

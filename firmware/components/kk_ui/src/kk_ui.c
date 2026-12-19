@@ -34,7 +34,7 @@ static const char *TAG = "kk_ui";
 #define H 135
 #define INSET 12
 #define STATUS_H 23
-#define TICKER_H 40
+#define TICKER_H 30
 #define TG_BAND_H (H - STATUS_H - TICKER_H)
 #define TG_BAND_INSET 1
 #define TICKER_SIDE_MARGIN 8
@@ -559,7 +559,7 @@ static void ticker_update(void)
         !s_tg_active && !kk_alarm_is_ringing(NULL, NULL, 0, NULL)) {
         kk_news_t item;
         if (kk_content_next_headline(&cfg, &item)) {
-            const lv_font_t *font = kk_fonts_ticker36();
+            const lv_font_t *font = kk_fonts_ui23();
             uint32_t offset = 0;
             while (item.title[offset]) {
                 uint32_t codepoint = _lv_txt_encoded_next(item.title, &offset);
@@ -623,8 +623,9 @@ static void update_status_bar(void)
     }
     kk_net_status_t net;
     kk_net_status(&net);
+    /* Quiet grey while all is well; the theme colour flags a lost link. */
     lv_color_t wifi_color = s_pal.muted;
-    if (net.state == KK_WIFI_CONNECTED) {
+    if (net.state == KK_WIFI_AP || net.state == KK_WIFI_OFFLINE) {
         wifi_color = s_pal.accent;
     } else if (net.state == KK_WIFI_CONNECTING) {
         wifi_color = s_pal.text;
@@ -657,14 +658,14 @@ static void update_clock_screen(void)
     }
     ticker_update();
     bool has_time = kk_clock_is_set();
-    bool show_date = has_time && cfg.show_date && !s_ticker_on;
-    const lv_font_t *clock_font = (cfg.show_seconds || s_ticker_on) ? kk_fonts_clock64_variant(cfg.clock_font)
+    /* The date lives in the status line, so the face below it only holds
+     * the time and, while headlines run, the ticker. */
+    bool show_date = cfg.show_date || !has_time;
+    const lv_font_t *clock_font = cfg.show_seconds ? kk_fonts_clock64_variant(cfg.clock_font)
                                                    : kk_fonts_clock88_variant(cfg.clock_font);
-    int top = STATUS_H + 1;
+    int top = STATUS_H;
     int bottom = s_ticker_on ? H - TICKER_H : H;
-    int caption_y = bottom - 22;
-    int face_bottom = (show_date || !has_time) ? caption_y : bottom;
-    int face_y = top + (face_bottom - top - clock_font->line_height) / 2;
+    int face_y = top + (bottom - top - clock_font->line_height) / 2;
 
     if (has_time) {
         format_clock(buf, sizeof(buf), now.tm_hour, now.tm_min, cfg.clock_format, cfg.show_seconds, now.tm_sec);
@@ -693,7 +694,7 @@ static void update_clock_screen(void)
         lv_obj_add_flag(s_clock_ampm, LV_OBJ_FLAG_HIDDEN);
     }
 
-    if (show_date || !has_time) {
+    if (show_date) {
         if (has_time) {
             kk_clock_format_date(buf, sizeof(buf), &now);
         } else {
@@ -702,7 +703,6 @@ static void update_clock_screen(void)
         if (strcmp(lv_label_get_text(s_clock_date), buf) != 0) {
             lv_label_set_text(s_clock_date, buf);
         }
-        lv_obj_set_y(s_clock_date, caption_y);
         lv_obj_clear_flag(s_clock_date, LV_OBJ_FLAG_HIDDEN);
     } else {
         lv_obj_add_flag(s_clock_date, LV_OBJ_FLAG_HIDDEN);
@@ -719,10 +719,12 @@ static void clock_build(void)
     lv_label_set_text_fmt(s_clock_brand, "%s 2.0", kk_i18n_get(KK_STR_BOOT_BRAND));
     lv_obj_set_pos(s_clock_brand, INSET, 3);
 
+    /* The clock face shows the date where the product name used to be. */
+    lv_obj_add_flag(s_clock_brand, LV_OBJ_FLAG_HIDDEN);
     s_clock_date = label_new(s_scr_clock, kk_fonts_ui16(), s_pal.muted, "");
-    lv_obj_set_width(s_clock_date, W - 2 * INSET);
-    lv_obj_set_style_text_align(s_clock_date, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_x(s_clock_date, INSET);
+    lv_obj_set_width(s_clock_date, 130);
+    lv_label_set_long_mode(s_clock_date, LV_LABEL_LONG_DOT);
+    lv_obj_set_pos(s_clock_date, INSET, 3);
 
     s_clock_net = label_new(s_scr_clock, &lv_font_montserrat_14, s_pal.muted, LV_SYMBOL_WIFI);
     lv_obj_align(s_clock_net, LV_ALIGN_TOP_RIGHT, -INSET - 41, 4);
@@ -741,7 +743,7 @@ static void clock_build(void)
     s_clock_battery_text = label_new(s_clock_battery, kk_fonts_ui12(), s_pal.muted, "--");
     lv_obj_align(s_clock_battery_text, LV_ALIGN_CENTER, 0, 1);
 
-    s_clock_bell = label_new(s_scr_clock, &lv_font_montserrat_14, s_pal.accent, LV_SYMBOL_BELL);
+    s_clock_bell = label_new(s_scr_clock, &lv_font_montserrat_14, s_pal.muted, LV_SYMBOL_BELL);
     lv_obj_align(s_clock_bell, LV_ALIGN_TOP_RIGHT, -INSET - 67, 4);
     lv_obj_add_flag(s_clock_bell, LV_OBJ_FLAG_HIDDEN);
 
@@ -753,6 +755,7 @@ static void clock_build(void)
     lv_obj_add_flag(s_clock_tg, LV_OBJ_FLAG_HIDDEN);
 
     s_clock_rule = line_new(s_scr_clock, INSET, STATUS_H, W - 2 * INSET, 1, s_pal.line);
+    lv_obj_add_flag(s_clock_rule, LV_OBJ_FLAG_HIDDEN); /* black space separates the status line */
 
     s_clock_time = label_new(s_scr_clock, kk_fonts_clock88(), s_pal.digits, "--:--");
     s_clock_ampm = label_new(s_scr_clock, kk_fonts_ui10(), s_pal.muted, "");
@@ -762,7 +765,7 @@ static void clock_build(void)
     s_ticker = lv_obj_create(s_scr_clock);
     lv_obj_set_pos(s_ticker, 0, H - TICKER_H);
     lv_obj_set_size(s_ticker, W, TICKER_H);
-    lv_obj_set_style_bg_color(s_ticker, s_pal.panel, 0);
+    lv_obj_set_style_bg_color(s_ticker, s_pal.bg, 0);
     lv_obj_set_style_bg_opa(s_ticker, LV_OPA_COVER, 0);
     lv_obj_set_style_border_width(s_ticker, 0, 0);
     lv_obj_set_style_radius(s_ticker, 0, 0);
@@ -771,7 +774,7 @@ static void clock_build(void)
     s_ticker_line = lv_obj_create(s_ticker);
     lv_obj_set_pos(s_ticker_line, 0, 0);
     lv_obj_set_size(s_ticker_line, W, 1);
-    lv_obj_set_style_bg_color(s_ticker_line, s_pal.accent, 0);
+    lv_obj_set_style_bg_color(s_ticker_line, s_pal.line, 0);
     lv_obj_set_style_bg_opa(s_ticker_line, LV_OPA_COVER, 0);
     lv_obj_set_style_border_width(s_ticker_line, 0, 0);
     lv_obj_set_style_pad_all(s_ticker_line, 0, 0);
@@ -785,7 +788,7 @@ static void clock_build(void)
     lv_obj_set_size(viewport, TICKER_VIEW_W, TICKER_VIEW_H);
     s_ticker_view = viewport;
 
-    const lv_font_t *ticker_font = kk_fonts_ticker36();
+    const lv_font_t *ticker_font = kk_fonts_ui23();
     s_ticker_label = label_new(viewport, ticker_font, s_pal.text, "");
     lv_obj_set_x(s_ticker_label, TICKER_VIEW_W);
 
@@ -1133,6 +1136,29 @@ static void weather_build(void)
 
 /* --- currencies ---------------------------------------------------------- */
 
+/* Rates from 0.0001 to millions with as many digits as the value needs:
+ * 94071 · 3412.5 · 78.42 · 0.9187 · 0.00048. The large rate face has no
+ * space glyph, so thousands are not grouped. */
+static int format_rate(char *buf, size_t len, double v)
+{
+    if (!isfinite(v) || v <= 0) {
+        return snprintf(buf, len, "--");
+    }
+    if (v >= 10000) {
+        return snprintf(buf, len, "%.0f", v);
+    }
+    if (v >= 1000) {
+        return snprintf(buf, len, "%.1f", v);
+    }
+    if (v >= 10) {
+        return snprintf(buf, len, "%.2f", v);
+    }
+    if (v >= 0.01) {
+        return snprintf(buf, len, "%.4f", v);
+    }
+    return snprintf(buf, len, "%.2g", v);
+}
+
 static void update_fx_screen(void)
 {
     kk_fx_t fx;
@@ -1152,16 +1178,21 @@ static void update_fx_screen(void)
     const kk_fx_rate_t *quote = &fx.rates[s_fx_index];
     char buf[64];
     lv_obj_add_flag(s_fx_empty, LV_OBJ_FLAG_HIDDEN);
-    const char *quote_code = strchr(quote->pair, '/');
-    lv_label_set_text(s_fx_base, fx.base);
-    lv_label_set_text(s_fx_quote, quote_code ? quote_code + 1 : quote->pair);
+    /* "USD/RUB" reads as 1 USD = x RUB; a coin comes as "BTC/USD". */
+    char top[4] = "", bottom[4] = "";
+    const char *slash = strchr(quote->pair, '/');
+    if (slash) {
+        snprintf(top, sizeof(top), "%.*s", (int)(slash - quote->pair), quote->pair);
+        snprintf(bottom, sizeof(bottom), "%s", slash + 1);
+    } else {
+        snprintf(top, sizeof(top), "%s", fx.base);
+        snprintf(bottom, sizeof(bottom), "%s", quote->pair);
+    }
+    lv_label_set_text(s_fx_base, top);
+    lv_label_set_text(s_fx_quote, bottom);
 
     const lv_font_t *font = kk_fonts_temp48();
-    int length = snprintf(buf, sizeof(buf), "%.3f", quote->rate);
-    if (length < 0 || length >= (int)sizeof(buf)
-        || lv_txt_get_width(buf, (uint32_t)length, kk_fonts_brand33(), 0, LV_TEXT_FLAG_NONE) > FX_VALUE_W) {
-        length = snprintf(buf, sizeof(buf), "%.3e", quote->rate);
-    }
+    int length = format_rate(buf, sizeof(buf), quote->rate);
     if (lv_txt_get_width(buf, (uint32_t)length, font, 0, LV_TEXT_FLAG_NONE) > FX_VALUE_W) {
         font = kk_fonts_brand33();
     }
@@ -1170,8 +1201,10 @@ static void update_fx_screen(void)
     }
     lv_label_set_text(s_fx_rate, buf);
 
-    if (fabs(quote->change) >= 0.0005) {
-        snprintf(buf, sizeof(buf), "%+.3f", quote->change);
+    double previous = quote->rate - quote->change;
+    double pct = previous > 0 ? quote->change / previous * 100.0 : 0;
+    if (fabs(pct) >= 0.005) {
+        snprintf(buf, sizeof(buf), "%+.2f%%", pct);
         lv_label_set_text(s_fx_change, buf);
         uint32_t gain = s_light_theme ? 0x16633C : 0x5BD38D;
         uint32_t loss = s_light_theme ? 0x9A2429 : 0xFF7D72;
@@ -1587,8 +1620,8 @@ static void tg_show(const tg_msg_t *m, bool manual)
         lv_obj_align(s_tg_time, LV_ALIGN_BOTTOM_MID, 0, (time_font->line_height - footer_height) / 2);
     } else {
         band_height = TG_BAND_H;
-        lv_obj_set_style_text_font(s_tg_time, kk_fonts_ticker36(), 0);
-        lv_obj_align(s_tg_time, LV_ALIGN_CENTER, 0, -4);
+        lv_obj_set_style_text_font(s_tg_time, kk_fonts_ui23(), 0);
+        lv_obj_align(s_tg_time, LV_ALIGN_CENTER, 0, 2);
     }
     lv_obj_set_height(s_tg_band, band_height);
     lv_obj_set_y(s_tg_edge[1], band_height - 1);
@@ -1639,7 +1672,6 @@ static void tg_stop(void)
     lv_obj_add_flag(s_tg_from, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(s_tg_time, LV_OBJ_FLAG_HIDDEN);
     lv_obj_clear_flag(s_clock_time, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_clear_flag(s_clock_brand, LV_OBJ_FLAG_HIDDEN);
     lv_obj_clear_flag(s_clock_bell, LV_OBJ_FLAG_HIDDEN);
     lv_obj_clear_flag(s_clock_net, LV_OBJ_FLAG_HIDDEN);
     lv_obj_clear_flag(s_clock_battery, LV_OBJ_FLAG_HIDDEN);
@@ -1986,8 +2018,8 @@ void kk_ui_refresh(void)
     lv_obj_set_style_bg_color(s_scr_fx, s_pal.bg, 0);
     lv_obj_set_style_bg_color(s_scr_setup, s_pal.bg, 0);
     lv_obj_set_style_bg_color(s_ring, s_pal.bg, 0);
-    lv_obj_set_style_bg_color(s_ticker, s_pal.panel, 0);
-    lv_obj_set_style_bg_color(s_ticker_line, s_pal.accent, 0);
+    lv_obj_set_style_bg_color(s_ticker, s_pal.bg, 0);
+    lv_obj_set_style_bg_color(s_ticker_line, s_pal.line, 0);
 
     lv_obj_set_style_text_color(s_boot_brand, s_pal.text, 0);
     lv_obj_set_style_text_color(s_boot_gen, s_pal.accent, 0);
@@ -1996,7 +2028,7 @@ void kk_ui_refresh(void)
     lv_obj_set_style_text_color(s_boot_build, s_pal.muted, 0);
 
     lv_obj_set_style_text_color(s_clock_time, s_pal.digits, 0);
-    lv_obj_set_style_text_color(s_clock_bell, s_pal.accent, 0);
+    lv_obj_set_style_text_color(s_clock_bell, s_pal.muted, 0);
     lv_obj_set_style_text_color(s_clock_battery_text, s_pal.muted, 0);
     lv_obj_set_style_bg_color(s_clock_rule, s_pal.line, 0);
     lv_obj_set_style_text_color(s_clock_brand, s_pal.muted, 0);
