@@ -1997,7 +1997,7 @@ void kk_ui_refresh(void)
 
     lv_obj_set_style_text_color(s_clock_time, s_pal.digits, 0);
     lv_obj_set_style_text_color(s_clock_bell, s_pal.accent, 0);
-    lv_obj_set_style_text_color(s_clock_battery_text, s_pal.text, 0);
+    lv_obj_set_style_text_color(s_clock_battery_text, s_pal.muted, 0);
     lv_obj_set_style_bg_color(s_clock_rule, s_pal.line, 0);
     lv_obj_set_style_text_color(s_clock_brand, s_pal.muted, 0);
     lv_obj_set_style_text_color(s_clock_net, s_pal.muted, 0);
