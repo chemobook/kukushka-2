@@ -147,6 +147,21 @@ static esp_err_t i2s_recover(void)
     return ESP_OK;
 }
 
+/* esp_codec_dev_open() reconfigures the slot format, which first disables
+ * TX. The I2S driver logs an error for disabling a channel that is not
+ * enabled, so enable it just before every open. */
+static int codec_open_tx(const esp_codec_dev_sample_info_t *fs)
+{
+    if (i2s_channel_enable(s_tx) != ESP_OK) {
+        return -1;
+    }
+    int ret = esp_codec_dev_open(s_dev, (esp_codec_dev_sample_info_t *)fs);
+    if (ret != 0) {
+        i2s_channel_disable(s_tx);
+    }
+    return ret;
+}
+
 static esp_err_t codec_setup(void)
 {
     audio_codec_i2c_cfg_t i2c_cfg = {
@@ -204,7 +219,7 @@ static esp_err_t codec_setup(void)
     esp_codec_set_disable_when_closed(s_dev, true);
     /* Open once to prove the codec answers, then power it down until the
      * first sound. */
-    if (esp_codec_dev_open(s_dev, &fs) != 0) {
+    if (codec_open_tx(&fs) != 0) {
         return ESP_FAIL;
     }
     esp_codec_dev_close(s_dev);
@@ -224,7 +239,7 @@ static bool output_open(void)
         .sample_rate = AUDIO_RATE,
         .mclk_multiple = 256,
     };
-    if (esp_codec_dev_open(s_dev, &fs) != 0) {
+    if (codec_open_tx(&fs) != 0) {
         ESP_LOGW(TAG, "codec open failed");
         return false;
     }
