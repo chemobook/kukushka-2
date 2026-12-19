@@ -26,3 +26,4 @@ firmware/fonts/src/NotoSansSC-Regular.ttf
 *.key
 secrets*.h
 secrets*.json
+tools/sim/lvgl/

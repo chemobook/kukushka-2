@@ -220,12 +220,19 @@ function buildWeather() {
     ]
   };
 }
+// Coins are priced in the base currency (BTC/USD), like the firmware does.
+const COIN_USD = { BTC: 94071.3, ETH: 3412.5, SOL: 187.4, TON: 5.62, XRP: 2.31, BNB: 702.1, LTC: 104.8, TRX: 0.257, ADA: 0.98, DOT: 7.4, XLM: 0.41 };
 function buildFx() {
   const base = contentConfig.fx.base;
   const baseRate = USD_RATES[base] || 1;
   const rates = contentConfig.fx.pairs.map((target, i) => {
+    const sign = i % 2 === 0 ? 1 : -1;
+    if (COIN_USD[target]) {
+      const rate = COIN_USD[target] * baseRate;
+      return { pair: `${target}/${base}`, rate: Number(rate.toPrecision(8)), change: Number((sign * rate * 0.012).toPrecision(4)) };
+    }
     const rate = (USD_RATES[target] || 1) / baseRate;
-    const change = (i % 2 === 0 ? 1 : -1) * (0.0006 + i * 0.0004);
+    const change = sign * (0.0006 + i * 0.0004);
     return { pair: `${base}/${target}`, rate: Number(rate.toFixed(4)), change: Number(change.toFixed(4)) };
   });
   return { valid: true, base, updated: Math.floor(Date.now() / 1000), rates };

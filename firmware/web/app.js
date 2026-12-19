@@ -967,6 +967,7 @@
       show_seconds: !!e.show_seconds,
       show_date: !1 !== e.show_date,
       chime_enabled: !1 !== e.chime_enabled,
+      chime_volume: null == e.chime_volume ? 45 : T(Number(e.chime_volume), 0, 100),
       brightness: null == e.brightness ? 70 : T(Number(e.brightness), 0, 100),
       theme: c[e.theme] ? e.theme : "crimson",
     }),
@@ -983,6 +984,11 @@
     history.replaceState(null, "", t + location.search + "#/" + e);
   }
   async function ne(e) {
+    /* The old Feeds page is part of Content now. */
+    if ("feeds" === e) {
+      e = "content";
+      se(e);
+    }
     ("clock" === w.route &&
       "clock" !== e &&
       (w.clock.brightnessTimer &&
@@ -1227,7 +1233,11 @@
                   (e.show_date ? "checked" : "") +
                   l10n.markup(' aria-label="Show date"><span class="track"></span></label></div><div class="switch-row"><div class="row-copy"><div class="row-title">Hourly signal</div><div class="row-sub">BBC six pips at the top of the hour</div><button class="btn sm ghost" type="button" data-action="chime-test" style="margin-top:8px">Test signal</button></div><label class="switch"><input type="checkbox" data-clock-toggle="chime_enabled" ') +
                   (e.chime_enabled ? "checked" : "") +
-                  l10n.markup(' aria-label="Hourly signal"><span class="track"></span></label></div><div class="control-block"><div class="control-head"><span class="control-title">Brightness</span><span class="control-value" id="clock-brightness-val">') +
+                  l10n.markup(' aria-label="Hourly signal"><span class="track"></span></label></div><div class="control-block"><div class="control-head"><span class="control-title">Signal volume</span><span class="control-value" id="clock-chime-volume-val">') +
+                  e.chime_volume +
+                  '<small>%</small></span></div><input class="range" type="range" min="5" max="100" step="5" value="' +
+                  e.chime_volume +
+                  l10n.markup('" data-clock-range="chime_volume" aria-label="Hourly signal volume"><p class="hint">Saved when you let go. Use Test signal to hear it.</p></div><div class="control-block"><div class="control-head"><span class="control-title">Brightness</span><span class="control-value" id="clock-brightness-val">') +
                   e.brightness +
                   '<small>%</small></span></div><input class="range" type="range" min="0" max="100" step="1" value="' +
                   e.brightness +
@@ -1273,13 +1283,13 @@
                 var e = w.content.draft,
                   t = w.content.data || {},
                   a = !!t.busy,
-                  feedsPage = w.route === "feeds",
+                  feedsPage = false,
                   s = le(
-                    feedsPage ? l10n.text("Feeds / RSS & Atom") : l10n.text("Content / Weather & currencies"),
+                    feedsPage ? l10n.text("Feeds / RSS & Atom") : l10n.text("Content / News, weather & currencies"),
                     feedsPage ? l10n.text("Feeds") : l10n.text("Content"),
                     feedsPage
                       ? l10n.text("Manage the news sources for your clock.")
-                      : l10n.text("Weather and currency data for their clock screens."),
+                      : l10n.text("News, weather and currency data for their clock screens."),
                     '<span class="save-state content-save-state' +
                       (w.content.dirty ? " dirty" : "") +
                       '">' +
@@ -1292,7 +1302,7 @@
                         : feedsPage ? l10n.text("Save feed settings") : l10n.text("Save content settings")) +
                       "</button>",
                   ),
-                  newsPanels = feedsPage ? renderFeeds(e, t.news, a) : "",
+                  newsPanels = renderFeeds(e, t.news, a),
                   c =
                     l10n.markup('<section class="panel content-panel"><div class="panel-head"><span class="panel-title">Weather</span><div class="panel-actions"><span class="panel-meta">') +
                     k(e.weather.city || l10n.text("No city")) +
@@ -1347,6 +1357,7 @@
                     l +
                     "</div>" +
                     d +
+                    quickPairs(e.fx) +
                     '<div id="content-fx-live">' +
                     De(t.fx) +
                     "</div></div></section>";
@@ -1355,7 +1366,7 @@
                   '<div class="content-busy" id="content-busy"' +
                   (a ? "" : " hidden") +
                   '><span class="spinner"></span>Refreshing in the background…</div>' +
-                  (feedsPage ? newsPanels : '<div class="content-panels">' + c + u + "</div>")
+                  '<div class="content-panels">' + c + u + "</div>" + newsPanels
                 );
               })()),
               (function () {
@@ -2762,7 +2773,7 @@
       o = a.valid
         ? Se(a.temp) + Te(a.units) + " · " + (a.city || "—")
         : l10n.text("No data yet"),
-      c = s.valid && r[0] ? r[0].pair + " " + Se(r[0].rate, 4) : l10n.text("No data yet");
+      c = s.valid && r[0] ? r[0].pair + " " + formatRate(r[0].rate) : l10n.text("No data yet");
     return (
       l10n.markup('<div class="snapshot-head"><b>Content</b><a href="#/content">Manage →</a></div><div class="snapshot-row"><span>News</span><span>') +
       (i.length ? i.length + " headlines" : l10n.text("No data")) +
@@ -2869,6 +2880,42 @@
       s
     );
   }
+  /* One-tap codes. Coins are priced in the base currency on the clock
+   * (BTC/USD 94071); fiat reads as 1 base = x quote (USD/RUB 78.42). */
+  const QUICK_COINS = ["BTC", "ETH", "SOL", "TON", "XRP", "BNB", "LTC", "TRX", "ADA", "DOT", "XLM"];
+  const QUICK_FIAT = ["EUR", "RUB", "GBP", "CNY", "JPY", "CHF", "TRY", "KZT", "UAH", "GEL", "AED"];
+  function quickPairs(fx) {
+    if (fx.pairs.length >= 6) return "";
+    const base = String(fx.base || "").toUpperCase();
+    const chips = (codes) =>
+      codes
+        .filter((code) => code !== base && !fx.pairs.includes(code))
+        .map((code) => '<button type="button" class="quick-pair" data-action="content-quick-pair" data-code="' + code + '">+ ' + code + "</button>")
+        .join("");
+    return (
+      '<div class="quick-pairs"><span class="quick-label">' + k(l10n.text("Crypto")) + "</span>" + chips(QUICK_COINS) + "</div>" +
+      '<div class="quick-pairs"><span class="quick-label">' + k(l10n.text("Currencies")) + "</span>" + chips(QUICK_FIAT) + "</div>"
+    );
+  }
+  /* Same digits as the clock face shows. */
+  function formatRate(v) {
+    v = Number(v);
+    if (!isFinite(v) || v <= 0) return "—";
+    if (v >= 10000) return Math.round(v).toLocaleString("en-US").replace(/,/g, "\u2009");
+    if (v >= 1000) return v.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).replace(/,/g, "\u2009");
+    if (v >= 10) return v.toFixed(2);
+    if (v >= 0.01) return v.toFixed(4);
+    return Number(v.toPrecision(2)).toString();
+  }
+  function formatChange(rate, change) {
+    rate = Number(rate);
+    change = Number(change);
+    const previous = rate - change;
+    if (!isFinite(change) || !(previous > 0)) return "—";
+    const pct = (change / previous) * 100;
+    if (Math.abs(pct) < 0.005) return "0.00%";
+    return (pct > 0 ? "+" : "") + pct.toFixed(2) + "%";
+  }
   function De(e) {
     if (!(e = e || {}).valid)
       return l10n.markup('<div class="content-live-head"><span>Rates</span><span>No data</span></div><div class="content-empty">No rates cached yet. Refresh currencies to fetch them.</div>');
@@ -2884,11 +2931,11 @@
                 '<div class="fx-row"><span class="fx-pair">' +
                 k(e.pair || "—") +
                 '</span><span class="fx-rate">' +
-                k(Se(e.rate, 3)) +
+                k(formatRate(e.rate)) +
                 '</span><span class="fx-change ' +
                 a +
                 '">' +
-                (isNaN(t) ? "—" : s + t.toFixed(3)) +
+                k(formatChange(e.rate, t)) +
                 "</span></div>"
               );
             })
@@ -2980,7 +3027,8 @@
 
   async function Be() {
     if (!w.content.saving && w.content.draft) {
-      const feedsPage = w.route === "feeds";
+      /* News, weather and currencies share one Content page and one save. */
+      const feedsPage = true;
       var e = (function (e) {
         if (feedsPage) {
           if (!e.news.profile) return l10n.text("Choose a news language.");
@@ -3008,7 +3056,6 @@
             if (e.ticker[field] === "" || !Number.isInteger(number) || number < min || number > max)
               return label + " must be between " + min + " and " + max + ".";
           }
-          return "";
         }
         if (!String(e.weather.city || "").trim())
           return l10n.text("Weather city cannot be empty.");
@@ -3057,10 +3104,10 @@
           (a.innerHTML = l10n.markup('<span class="spinner"></span>Saving…')));
         try {
           t = w.content.draft;
-          if (!feedsPage) await resolveWeatherCity(t.weather, w.content.config?.weather);
+          await resolveWeatherCity(t.weather, w.content.config?.weather);
           var s = await I("/content/config", {
             method: "PATCH",
-            body: feedsPage ? {
+            body: {
               news: {
                 profile: t.news.profile,
                 feeds: t.news.feeds.map(function (e) {
@@ -3078,7 +3125,6 @@
                 passes: Number(t.ticker.passes),
                 gap_s: Number(t.ticker.gap_s),
               },
-            } : {
               weather: {
                 city: String(t.weather.city).trim(),
                 lat: Number(t.weather.lat),
@@ -3677,6 +3723,7 @@
                     show_seconds: !!s.show_seconds,
                     show_date: !1 !== s.show_date,
                     chime_enabled: !1 !== s.chime_enabled,
+                    chime_volume: null == s.chime_volume ? t.chime_volume : s.chime_volume,
                     brightness:
                       null == s.brightness ? t.brightness : s.brightness,
                     theme: c[s.theme] ? s.theme : t.theme,
@@ -3768,6 +3815,20 @@
             He();
             ce();
           }
+          break;
+        }
+        case "content-quick-pair": {
+          const draft = w.content.draft;
+          const code = t.getAttribute("data-code");
+          if (!draft || !code) break;
+          if (draft.fx.pairs.length >= 6) {
+            U(l10n.text("Six currency pairs is the maximum."), "error");
+            break;
+          }
+          if (code === String(draft.fx.base).toUpperCase() || draft.fx.pairs.includes(code)) break;
+          draft.fx.pairs.push(code);
+          He();
+          ce();
           break;
         }
         case "content-remove-pair":
@@ -4058,7 +4119,20 @@
   }
   function Ke(e) {
     var t = e.target;
-    if (t.matches('[data-clock-range="brightness"]')) {
+    if (t.matches('[data-clock-range="chime_volume"]')) {
+      if (!w.clock.draft) return;
+      var v = T(Number(t.value), 0, 100);
+      w.clock.draft.chime_volume = v;
+      var label = g("#clock-chime-volume-val");
+      label && (label.innerHTML = v + "<small>%</small>");
+      clearTimeout(w.clock.chimeTimer);
+      w.clock.chimeTimer = setTimeout(async function () {
+        try {
+          var saved = await I("/config", { method: "PATCH", body: { chime_volume: v } });
+          saved && (w.config = saved);
+        } catch (err) {}
+      }, 380);
+    } else if (t.matches('[data-clock-range="brightness"]')) {
       if (!w.clock.draft) return;
       var a = T(Number(t.value), 0, 100);
       ((w.clock.draft.brightness = a),
