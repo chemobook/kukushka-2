@@ -27,6 +27,11 @@ bool kk_display_copy_framebuffer(uint16_t *dst, size_t pixels);
 
 esp_err_t kk_display_set_brightness(uint8_t percent);
 
+/* Battery saver: backlight off and the panel in sleep mode. The brightness
+ * set while dark is applied on wake. Call with the LVGL lock held. */
+void kk_display_set_dark(bool dark);
+bool kk_display_is_dark(void);
+
 /* Live panel calibration: four landscape MADCTL presets plus colour order,
  * inversion, byte order and window gap. Applied immediately, persisted in NVS. */
 typedef struct {

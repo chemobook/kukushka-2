@@ -16,6 +16,7 @@
 
 #include "kk_alarm.h"
 #include "kk_alarm_logic.h"
+#include "kk_board.h"
 #include "kk_clock.h"
 #include "kk_content.h"
 #include "kk_display.h"
@@ -56,6 +57,11 @@ static const char *TAG = "kk_ui";
 #define TG_TEXT 0xFFE45C
 #define TG_MANUAL_MS 30000
 #define MENU_IDLE_MS 60000u
+/* Battery saver: on battery power the screen goes dark after this long without
+ * a button press. Any button, an alarm, a Telegram message, a settings save
+ * or plugging in USB wakes it. On USB power the screen stays on. */
+#define SCREEN_OFF_MS 60000u
+#define POWER_SAMPLE_MS 5000u
 #define TG_STORE 10
 #define TG_SENDER_MAX 33
 #define TG_TEXT_MAX 256
@@ -77,6 +83,13 @@ typedef struct {
 static palette_t s_pal;
 static bool s_light_theme;
 static atomic_bool s_refresh_pending;
+static bool s_dark;
+static bool s_on_battery;
+static uint32_t s_last_input;
+static uint32_t s_power_sample;
+static bool s_power_sampled;
+/* A long press that woke the screen must not go on to fire its 3 s action. */
+static bool s_swallow_hold[KK_BTN_COUNT];
 static kk_ui_screen_t s_screen = KK_UI_CLOCK;
 static uint32_t s_menu_activity;
 
@@ -172,6 +185,7 @@ typedef struct {
 
 static QueueHandle_t s_buttons;
 static void handle_button(kk_button_id_t id, kk_button_event_t event);
+static void screen_wake(void);
 
 /* --- helpers ------------------------------------------------------------- */
 
@@ -475,7 +489,7 @@ static void ticker_apply(const lv_font_t *font)
 
 static void marquee_sync(void)
 {
-    bool visible = s_booted && s_screen == KK_UI_CLOCK;
+    bool visible = s_booted && s_screen == KK_UI_CLOCK && !s_dark;
     bool animate = visible && (s_tg_active ? s_tg_completed < s_tg_passes : s_ticker_on);
     if (animate && s_marquee_timer->paused) {
         s_ticker_last_frame_us = esp_timer_get_time();
@@ -1534,6 +1548,7 @@ static const lv_font_t *tg_text_font(uint8_t text_px)
  * time, and the top-left brand turns into "Message from: <sender>". */
 static void tg_show(const tg_msg_t *m, bool manual)
 {
+    screen_wake();
     if (s_screen != KK_UI_CLOCK) {
         s_screen = KK_UI_CLOCK;
         lv_scr_load(s_scr_clock);
@@ -1709,7 +1724,7 @@ static void tg_play_pending(void)
 static void tg_blink_cb(lv_timer_t *timer)
 {
     (void)timer;
-    if (!s_clock_tg) {
+    if (!s_clock_tg || s_dark) {
         return;
     }
     if (!s_tg_connected || s_tg_active) {
@@ -1727,6 +1742,79 @@ static void tg_blink_cb(lv_timer_t *timer)
         lv_obj_clear_flag(s_clock_tg, LV_OBJ_FLAG_HIDDEN);
     } else {
         lv_obj_add_flag(s_clock_tg, LV_OBJ_FLAG_HIDDEN);
+    }
+}
+
+/* --- battery saver ------------------------------------------------------- */
+
+static void screen_update_current(void)
+{
+    switch (s_screen) {
+    case KK_UI_CLOCK:
+        update_clock_screen();
+        break;
+    case KK_UI_ALARMS:
+        update_alarm_screen();
+        break;
+    case KK_UI_WEATHER:
+        update_weather_screen();
+        break;
+    case KK_UI_FX:
+        update_fx_screen();
+        break;
+    case KK_UI_SETUP:
+        update_setup_screen();
+        break;
+    default:
+        break;
+    }
+}
+
+/* Called with the LVGL lock held. Counts as activity even when already lit. */
+static void screen_wake(void)
+{
+    s_last_input = lv_tick_get();
+    if (!s_dark) {
+        return;
+    }
+    s_dark = false;
+    screen_update_current();
+    lv_obj_invalidate(lv_scr_act());
+    kk_display_set_dark(false);
+    if (s_marquee_timer) {
+        marquee_sync();
+    }
+}
+
+static void screen_power_tick(void)
+{
+    if (!s_power_sampled || lv_tick_elaps(s_power_sample) >= POWER_SAMPLE_MS) {
+        s_power_sample = lv_tick_get();
+        s_power_sampled = true;
+        bool on_battery = kk_board_on_battery();
+        if (on_battery != s_on_battery) {
+            s_on_battery = on_battery;
+            ESP_LOGI(TAG, "power source: %s", on_battery ? "battery" : "USB");
+            /* Plugging in or pulling the cable is activity too. */
+            screen_wake();
+        }
+    }
+    bool busy = !s_booted || s_tg_active || kk_alarm_is_ringing(NULL, NULL, 0, NULL) ||
+                !kk_settings_get()->setup_done;
+    if (!s_on_battery || busy) {
+        if (s_dark) {
+            screen_wake();
+        } else {
+            s_last_input = lv_tick_get();
+        }
+        return;
+    }
+    if (!s_dark && lv_tick_elaps(s_last_input) >= SCREEN_OFF_MS) {
+        s_dark = true;
+        if (s_marquee_timer) {
+            marquee_sync();
+        }
+        kk_display_set_dark(true);
     }
 }
 
@@ -1752,25 +1840,12 @@ static void ui_timer_cb(lv_timer_t *timer)
         return;
     }
     tg_play_pending();
-    switch (s_screen) {
-    case KK_UI_CLOCK:
-        update_clock_screen();
-        break;
-    case KK_UI_ALARMS:
-        update_alarm_screen();
-        break;
-    case KK_UI_WEATHER:
-        update_weather_screen();
-        break;
-    case KK_UI_FX:
-        update_fx_screen();
-        break;
-    case KK_UI_SETUP:
-        update_setup_screen();
-        break;
-    default:
-        break;
+    screen_power_tick();
+    if (s_dark) {
+        /* Nothing is visible: skip the per-second redraw and SPI traffic. */
+        return;
     }
+    screen_update_current();
 }
 
 static void poll_buttons(lv_timer_t *timer)
@@ -1898,6 +1973,8 @@ void kk_ui_refresh(void)
         return;
     }
     atomic_store(&s_refresh_pending, false);
+    /* A settings save from the web page should be visible right away. */
+    screen_wake();
     theme_load();
     lv_obj_set_style_bg_color(s_scr_boot, s_pal.bg, 0);
     lv_obj_set_style_bg_color(s_scr_clock, s_pal.bg, 0);
@@ -2025,6 +2102,9 @@ void kk_ui_alarm_changed(void)
     if (!kk_display_lock(100)) {
         return;
     }
+    if (kk_alarm_is_ringing(NULL, NULL, 0, NULL)) {
+        screen_wake();
+    }
     update_ring_overlay();
     update_alarm_screen();
     if (s_screen == KK_UI_CLOCK) {
@@ -2140,6 +2220,19 @@ static void handle_button(kk_button_id_t id, kk_button_event_t event)
     if (!s_booted) {
         return;
     }
+    if (s_swallow_hold[id]) {
+        s_swallow_hold[id] = false;
+        if (event == KK_BTN_EVENT_HOLD) {
+            return;
+        }
+    }
+    if (s_dark) {
+        /* The press that wakes the screen does nothing else. */
+        screen_wake();
+        s_swallow_hold[id] = event == KK_BTN_EVENT_LONG;
+        return;
+    }
+    s_last_input = lv_tick_get();
     s_menu_activity = lv_tick_get();
     uint8_t ring_id = 0;
     bool ringing = kk_alarm_is_ringing(&ring_id, NULL, 0, NULL);

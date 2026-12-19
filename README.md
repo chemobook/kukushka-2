@@ -31,6 +31,16 @@ The clock and web interface start in English. In the web interface, choose **Sys
 
 The side button cycles through the device screens. The front button advances pages on screens such as setup and rates. After one minute without input, the device returns to the clock.
 
+## Battery and power
+
+The StickS3 has a small built-in battery, so Kukushka is designed as a desk clock that lives on USB power. On battery it saves power in three ways:
+
+- **Screen sleep.** After one minute without a button press, the backlight turns off and the panel sleeps. Any button wakes it; that press does nothing else. Alarms, Telegram messages, settings saves and plugging in USB also wake the screen. On USB power the screen stays on.
+- **Audio off when silent.** The codec, I2S bus and speaker amplifier only power up while a sound plays. This also lets the CPU drop to 80 MHz between frames.
+- **Setup network closes.** The setup Wi-Fi closes two minutes after the clock joins your home network, so the radio can use modem sleep. It comes back automatically if the home network is lost. To keep it open, send `PATCH /api/v1/config` with `{"ap_always": true}` (see [API](docs/API_WEB.md)).
+
+Expect several hours on battery with the screen asleep, not days. Wi-Fi stays connected for Telegram and the web page, and that is the largest remaining load.
+
 ## Build and test
 
 Use ESP-IDF **5.5.6**. Activate it with its `export.sh`, or use `source tools/idf-env.sh` with a supported local installation. Replace `/dev/ttyACM0` with your StickS3 serial port.

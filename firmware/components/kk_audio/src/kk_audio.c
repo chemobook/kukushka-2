@@ -25,6 +25,10 @@ static const char *TAG = "kk_audio";
  * the audio task and retry slowly. Never abort the device for audio. */
 #define KK_I2S_RECOVER_ATTEMPTS 3
 #define KK_I2S_RETRY_MS 10000
+/* Time for the amplifier to settle before the first samples. */
+#define KK_PA_SETTLE_MS 5
+/* Longer than the I2S DMA queue (6 x 240 frames at 24 kHz = 60 ms). */
+#define KK_DMA_DRAIN_MS 80
 
 static i2s_chan_handle_t s_tx;
 static i2s_chan_handle_t s_rx;
@@ -46,6 +50,7 @@ static TaskHandle_t s_task;
 static portMUX_TYPE s_lock = portMUX_INITIALIZER_UNLOCKED;
 /* I2S recovery state, owned by the audio task. */
 static bool s_tx_enabled;
+static bool s_out_open;
 static bool s_rx_enabled;
 static int s_write_failures;
 
@@ -107,16 +112,11 @@ static esp_err_t i2s_setup(void)
     if (err == ESP_OK) {
         err = i2s_channel_init_std_mode(s_rx, &std_cfg);
     }
-    if (err == ESP_OK) {
-        err = i2s_channel_enable(s_tx);
-        if (err == ESP_OK) {
-            s_tx_enabled = true;
-            err = i2s_channel_enable(s_rx);
-            if (err == ESP_OK) {
-                s_rx_enabled = true;
-            }
-        }
-    }
+    /* The channels stay disabled here. esp_codec_dev_open() enables TX only
+     * while a sound plays: an enabled I2S channel keeps its DMA running and
+     * holds a power-management lock that pins the CPU and APB clocks at
+     * their maximum, which kept the stick warm all day. RX is never used
+     * (the ES8311 runs as a DAC only). */
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "I2S setup failed: %s", esp_err_to_name(err));
         i2s_teardown();
@@ -201,11 +201,54 @@ static esp_err_t codec_setup(void)
         .sample_rate = AUDIO_RATE,
         .mclk_multiple = 256,
     };
+    esp_codec_set_disable_when_closed(s_dev, true);
+    /* Open once to prove the codec answers, then power it down until the
+     * first sound. */
     if (esp_codec_dev_open(s_dev, &fs) != 0) {
         return ESP_FAIL;
     }
-    esp_codec_dev_set_out_vol(s_dev, s_volume);
+    esp_codec_dev_close(s_dev);
     return ESP_OK;
+}
+
+/* Power the output path up for playback: codec DAC, I2S TX and the speaker
+ * amplifier, in that order so the amplifier never hears the clocks start. */
+static bool output_open(void)
+{
+    if (s_out_open) {
+        return true;
+    }
+    esp_codec_dev_sample_info_t fs = {
+        .bits_per_sample = 16,
+        .channel = 1,
+        .sample_rate = AUDIO_RATE,
+        .mclk_multiple = 256,
+    };
+    if (esp_codec_dev_open(s_dev, &fs) != 0) {
+        ESP_LOGW(TAG, "codec open failed");
+        return false;
+    }
+    esp_codec_dev_set_out_vol(s_dev, s_volume);
+    s_tx_enabled = true;
+    s_out_open = true;
+    kk_board_set_speaker(true);
+    vTaskDelay(pdMS_TO_TICKS(KK_PA_SETTLE_MS));
+    return true;
+}
+
+/* Power the output path down once the sound has ended. */
+static void output_close(void)
+{
+    if (!s_out_open) {
+        return;
+    }
+    /* Let the DMA play out what is already queued before the clocks stop. */
+    vTaskDelay(pdMS_TO_TICKS(KK_DMA_DRAIN_MS));
+    kk_board_set_speaker(false);
+    /* Also disables I2S TX, which releases the power-management lock. */
+    esp_codec_dev_close(s_dev);
+    s_tx_enabled = false;
+    s_out_open = false;
 }
 
 esp_err_t kk_audio_init(void)
@@ -481,18 +524,25 @@ static void audio_task(void *arg)
             s_chime = false;
             s_beep = false;
             taskEXIT_CRITICAL(&s_lock);
+            output_close();
             vTaskDelay(pdMS_TO_TICKS(KK_I2S_RETRY_MS));
-            if (i2s_recover() == ESP_OK) {
-                s_write_failures = 0;
-                s_ready = true;
-                ESP_LOGI(TAG, "I2S recovered; audio available again");
-            }
+            /* The next sound reopens the codec and the channel from scratch;
+             * a write failure then parks the output again. */
+            s_write_failures = 0;
+            s_ready = true;
+            ESP_LOGI(TAG, "audio output re-armed");
             continue;
         }
         if (!s_alarm && !s_chime && !s_beep) {
+            output_close();
             ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
             phase = 0;
             was_alarm = false;
+            continue;
+        }
+        if (!output_open()) {
+            s_write_failures = 0;
+            s_ready = false;
             continue;
         }
         if (s_volume_dirty) {
